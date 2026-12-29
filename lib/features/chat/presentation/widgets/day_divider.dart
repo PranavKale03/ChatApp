@@ -10,11 +10,20 @@ class DayDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: Space.xl, bottom: Space.md),
-      child: Text(
-        label,
-        style: context.text.labelMedium?.copyWith(
-          color: context.colors.onSurfaceVariant,
+      padding: const EdgeInsets.symmetric(vertical: Space.lg),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.chatColors.theirs,
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Text(
+            label,
+            style: context.text.labelMedium?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
         ),
       ),
     );

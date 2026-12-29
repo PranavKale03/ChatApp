@@ -5,6 +5,7 @@ import 'package:kinline/core/utils/date_labels.dart';
 import 'package:kinline/core/utils/feedback.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
+import 'package:kinline/core/widgets/settle_in.dart';
 import 'package:kinline/features/chat/data/message.dart';
 import 'package:kinline/features/chat/presentation/conversation_controller.dart';
 import 'package:kinline/features/chat/presentation/message_actions_sheet.dart';
@@ -12,6 +13,7 @@ import 'package:kinline/features/chat/presentation/wallpaper_sheet.dart';
 import 'package:kinline/features/chat/presentation/widgets/composer.dart';
 import 'package:kinline/features/chat/presentation/widgets/conversation_app_bar.dart';
 import 'package:kinline/features/chat/presentation/widgets/day_divider.dart';
+import 'package:kinline/features/chat/presentation/widgets/jump_to_newest.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_entrance.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
@@ -35,6 +37,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
     context.session.chats,
     widget.peer.id,
   );
+  final _scroll = ScrollController();
+  final _sinceFirstMessages = Stopwatch();
+  String? _newestId;
   late final _lifecycle = AppLifecycleListener(
     onResume: () => _controller.isVisible = true,
     onPause: () => _controller.isVisible = false,
@@ -44,13 +49,33 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void initState() {
     super.initState();
     _lifecycle;
+    _controller.addListener(_followOwnMessages);
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     _controller.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// Sending from further up the chat returns to the message just sent.
+  void _followOwnMessages() {
+    final newest = _controller.messages?.firstOrNull;
+    if (newest == null || newest.id == _newestId) return;
+    final isFirstLoad = _newestId == null;
+    _newestId = newest.id;
+    if (!isFirstLoad && newest.fromId == _controller.myId) _scrollToNewest();
+  }
+
+  void _scrollToNewest() {
+    if (!_scroll.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(0);
+    } else {
+      _scroll.animateTo(0, duration: Motion.expressive, curve: Motion.curve);
+    }
   }
 
   Future<void> _sayHello() async {
@@ -63,76 +88,104 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: context.session.wallpaper,
-      builder: (context, wallpaper, child) {
-        final options = context.chatColors.wallpapers;
-        return AnimatedContainer(
-          duration: Motion.of(context, Motion.standard),
-          color: options[wallpaper.clamp(0, options.length - 1)],
-          child: child,
-        );
-      },
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: ConversationAppBar(
-          peer: widget.peer,
-          onChangeBackground: () => showWallpaperSheet(context, overChat: true),
+    return Scaffold(
+      backgroundColor: context.chatColors.band,
+      // The composer carries the keyboard's height itself, so messages can
+      // run on behind its glass.
+      resizeToAvoidBottomInset: false,
+      extendBody: true,
+      appBar: ConversationAppBar(
+        peer: widget.peer,
+        onChangeBackground: () => showWallpaperSheet(context, overChat: true),
+      ),
+      body: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(Corner.card),
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: ListenableBuilder(
+        child: ValueListenableBuilder(
+          valueListenable: context.session.wallpaper,
+          builder: (context, wallpaper, child) {
+            final options = context.chatColors.wallpapers;
+            return AnimatedContainer(
+              duration: Motion.of(context, Motion.standard),
+              color: options[wallpaper.clamp(0, options.length - 1)],
+              child: child,
+            );
+          },
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ListenableBuilder(
                     listenable: _controller,
                     builder: (context, _) => _buildMessages(context),
                   ),
-                ),
+                  JumpToNewest(scroll: _scroll, onPressed: _scrollToNewest),
+                ],
               ),
             ),
-            Composer(controller: _controller),
-          ],
+          ),
         ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Composer(controller: _controller),
       ),
     );
   }
 
   Widget _buildMessages(BuildContext context) {
     final messages = _controller.messages;
+    // The composer's height, keyboard included.
+    final clearance = MediaQuery.paddingOf(context).bottom;
     if (_controller.hasError) {
-      return EmptyState(
-        title: "This chat didn't load",
-        body: 'Check your connection, then try again.',
-        action: FilledButton(
-          onPressed: _controller.retry,
-          child: const Text('Try again'),
+      return Padding(
+        padding: EdgeInsets.only(bottom: clearance),
+        child: EmptyState(
+          title: "This chat didn't load",
+          body: 'Check your connection, then try again.',
+          action: FilledButton(
+            onPressed: _controller.retry,
+            child: const Text('Try again'),
+          ),
         ),
       );
     }
     if (messages == null) return const SizedBox.expand();
     if (messages.isEmpty) {
-      return EmptyState(
-        illustration: PersonAvatar(person: widget.peer, size: 80),
-        title: 'You and ${widget.peer.name}',
-        body: 'Nothing here yet. Break the ice.',
-        action: FilledButton.tonal(
-          onPressed: _sayHello,
-          child: const Text('Say hello'),
+      return Padding(
+        padding: EdgeInsets.only(bottom: clearance),
+        child: EmptyState(
+          illustration: PersonAvatar(person: widget.peer, size: 80),
+          title: 'You and ${widget.peer.name}',
+          body: 'Nothing here yet. Break the ice.',
+          action: FilledButton.tonal(
+            onPressed: _sayHello,
+            child: const Text('Say hello'),
+          ),
         ),
       );
     }
 
+    // Only the first load rises in, not what scrolling brings back.
+    _sinceFirstMessages.start();
+    final isFirstLoad = _sinceFirstMessages.elapsed < Motion.standard;
     final indexes = {
       for (final (index, message) in messages.indexed) message.id: index,
     };
     return ListView.builder(
+      controller: _scroll,
       reverse: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.md,
-        vertical: Space.sm,
+      padding: EdgeInsets.fromLTRB(
+        Space.md,
+        Space.sm,
+        Space.md,
+        clearance + Space.xs,
       ),
       itemCount: messages.length,
       findChildIndexCallback: (key) => indexes[(key as ValueKey<String>).value],
@@ -144,22 +197,29 @@ class _ConversationScreenState extends State<ConversationScreen> {
           key: ValueKey(message.id),
           isMine: message.fromId == _controller.myId,
           isArriving: () => _controller.takeArrival(message.id),
-          child: Column(
-            children: [
-              if (older == null || !_isSameDay(older, message))
-                DayDivider(label: context.dayLabel(message.sentAt)),
-              MessageBubble(
-                sender: message.fromId == _controller.myId ? null : widget.peer,
-                message: message,
-                isMine: message.fromId == _controller.myId,
-                endsGroup: !_isSameGroup(message, newer),
-                onLongPress: () => showMessageActions(
-                  context,
+          child: SettleIn(
+            index: index,
+            animates: isFirstLoad,
+            child: Column(
+              children: [
+                if (older == null || !_isSameDay(older, message))
+                  DayDivider(label: context.dayLabel(message.sentAt)),
+                MessageBubble(
+                  sender: message.fromId == _controller.myId
+                      ? null
+                      : widget.peer,
                   message: message,
-                  controller: _controller,
+                  isMine: message.fromId == _controller.myId,
+                  startsGroup: !_isSameGroup(older, message),
+                  endsGroup: !_isSameGroup(message, newer),
+                  onLongPress: () => showMessageActions(
+                    context,
+                    message: message,
+                    controller: _controller,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

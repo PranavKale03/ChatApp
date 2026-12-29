@@ -18,7 +18,7 @@ class EmojiPanel extends StatelessWidget {
         emojiViewConfig: EmojiViewConfig(
           columns: 8,
           emojiSizeMax: 28,
-          backgroundColor: colors.surface,
+          backgroundColor: Colors.transparent,
           noRecents: Text(
             'Emoji you use will show up here',
             style: context.text.bodyMedium?.copyWith(
@@ -28,7 +28,7 @@ class EmojiPanel extends StatelessWidget {
         ),
         categoryViewConfig: CategoryViewConfig(
           initCategory: Category.SMILEYS,
-          backgroundColor: colors.surface,
+          backgroundColor: Colors.transparent,
           indicatorColor: colors.primary,
           iconColor: colors.onSurfaceVariant,
           iconColorSelected: colors.primary,

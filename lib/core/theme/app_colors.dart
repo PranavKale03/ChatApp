@@ -80,6 +80,7 @@ class ChatColors extends ThemeExtension<ChatColors> {
     required this.onBand,
     required this.mine,
     required this.onMine,
+    required this.read,
     required this.theirs,
     required this.onTheirs,
     required this.online,
@@ -93,8 +94,9 @@ class ChatColors extends ThemeExtension<ChatColors> {
   static const light = ChatColors(
     band: AppColors.plum,
     onBand: Color(0xFFFFFFFF),
-    mine: Color(0xFFD3C0F5),
-    onMine: Color(0xFF33204F),
+    mine: Color(0xFF6C47A6),
+    onMine: Color(0xFFFFFFFF),
+    read: Color(0xFFB9E6D2),
     theirs: Color(0xFFF0F0F2),
     onTheirs: Color(0xFF1C1C1E),
     online: Color(0xFF2FA57C),
@@ -115,8 +117,9 @@ class ChatColors extends ThemeExtension<ChatColors> {
   static const dark = ChatColors(
     band: Color(0xFF1C1C1E),
     onBand: Color(0xFFFFFFFF),
-    mine: Color(0xFF4B3470),
-    onMine: Color(0xFFF0E6FD),
+    mine: Color(0xFF5C3F8F),
+    onMine: Color(0xFFFFFFFF),
+    read: Color(0xFFB9E6D2),
     theirs: Color(0xFF262628),
     onTheirs: Color(0xFFF2F2F3),
     online: Color(0xFF6BD0A8),
@@ -139,6 +142,9 @@ class ChatColors extends ThemeExtension<ChatColors> {
   final Color onBand;
   final Color mine;
   final Color onMine;
+
+  /// The ticks on your own message once it has been read.
+  final Color read;
   final Color theirs;
   final Color onTheirs;
   final Color online;

@@ -33,8 +33,8 @@ colors:
   on-error-wash: "#71242C"
   toast: "#2A2A2C"
   on-toast: "#F7F7F8"
-  bubble-mine: "#D3C0F5"
-  on-bubble-mine: "#33204F"
+  bubble-mine: "#6C47A6"
+  on-bubble-mine: "#FFFFFF"
   bubble-theirs: "#F0F0F2"
   on-bubble-theirs: "#1C1C1E"
 typography:
@@ -117,14 +117,14 @@ Tints are `(fill, ink)` pairs on `chatColors`:
 - **Logo Coral** (#F47C6E) and **Logo Sun** (#F7BC45): the mark's two halves, the same in both themes. Its line is plum on light, white on plum or dark.
 
 ### Neutral
-- **Sheet** (#FFFFFF / #0B0B0C; `surface`): pages and composer. In dark, bottom sheets, dialogs and menus use Recess (#1C1C1E) so they stand off the black.
+- **Sheet** (#FFFFFF / #0B0B0C; `surface`): pages. In dark, bottom sheets, dialogs and menus use Recess (#1C1C1E) so they stand off the black.
 - **Field** (#F7F7F8 / #161617; `surfaceContainerLow`): form fields and Settings cards.
-- **Recess** (#F0F0F2 / #1C1C1E; `surfaceContainer`): composer field, loading shapes, photo placeholder.
+- **Recess** (#F0F0F2 / #1C1C1E; `surfaceContainer`): loading shapes, photo placeholder.
 - **Track** (#E9E9EC / #262628; `surfaceContainerHigh`): avatar picker and other tonal controls.
 - **Ink** (#1C1C1E / #F2F2F3; `onSurface`) and **Quiet Ink** (#5F5F66 / #A9A9AE; `onSurfaceVariant`): main and supporting text.
 - **Hairline** (#E2E2E5 / #2C2C2F; `outlineVariant`): 1px borders on fields, cards, bottom sheets and outlined buttons.
 - **Error** (#B3404A / #F0A5A5; `error`): field errors, Delete, Sign out label. Form errors use `errorContainer` (#FBE1E1 / #57292C).
-- **Bubbles**: mine #D3C0F5 / #4B3470, theirs #F0F0F2 / #262628.
+- **Bubbles**: mine #6C47A6 / #5C3F8F with white text, theirs #F0F0F2 / #262628. Read ticks on your own messages are mint (#B9E6D2).
 - **Chat backgrounds**, Plain (default), Sage, Mist, Peach, Rose, Sea: #FFFFFF, #DCEAE2, #DDE6F0, #F3E2D8, #F1DDE3, #D8E8EB / #0B0B0C, #0C1310, #0C1016, #15100D, #150E11, #0B1214.
 - **Neutral rule:** the light page is pure white and the dark page near-black. Backgrounds and greys are never tinted with the primary colour; only the light header is plum. Lilac appears only on actions, selection, tiles and the person's own messages.
 
@@ -150,12 +150,12 @@ Tints are `(fill, ink)` pairs on `chatColors`:
 
 ## Layout
 
-Home tabs use `HomePage`: a plum band (title, optional search) over a sheet with rounded top corners. Pushed screens use a plum app bar with a straight lower edge (64px tall in chats). Sign-in reverses the sheet: a plum header with rounded lower corners, holding the logo and five avatars. Page gutters are 16px on home tabs and 24px on forms, profiles and sheets; bubbles sit 12px from the edge. Content stops at 640px, chats at 760px, auth forms at 420px and the tab bar at 440px. Lists reserve room so the floating bar never covers the last row.
+Home tabs use `HomePage`: a plum band (title, optional search) over a sheet with rounded top corners. Pushed screens use a plum app bar with a straight lower edge; a chat (64px bar) puts its messages on the same rounded sheet as the home tabs, and someone else's profile sets the avatar across the sheet's top edge. Sign-in reverses the sheet: a plum header with rounded lower corners, holding the logo and five avatars. Page gutters are 16px on home tabs and 24px on forms, profiles and sheets; bubbles sit 12px from the edge. Content stops at 640px, chats at 760px, auth forms at 420px and the tab bar at 440px. Lists reserve room so the floating bar never covers the last row.
 
 ## Elevation & Depth
 
 Mostly flat: the band, sheet and tonal fills do the layering. Only floating things cast shadows.
-- **Glass bar:** `0 8px 24px` black at 16% (60% in dark), 22 sigma blur, 74% fill, and a white rim at 90% (14% in dark). A fade to the sheet colour keeps scraps of text from showing around it.
+- **Glass (`Glass`; tab bar, composer):** clear enough to see colours move behind it. 16 sigma blur over a saturation boost of 1.6 (dark also dims to 70%, so labels stay readable), a 50% to 40% fill lit from the top, and a hairline rim (black 8%, or white 20% in dark). Its `0 8px 24px` shadow (black 14%, 60% in dark) is cut out under the glass so it can't muddy the glass. Under the tab bar only, the page fades out below it. Labels use `onSurface`; the highlight is `onSurface` at 7% (14% in dark).
 - **New chat:** Material elevation 6, 2 when pressed. **Chat background sheet:** elevation 12, because it opens over an undimmed chat.
 
 ## Shapes
@@ -168,19 +168,21 @@ Fully rounded. Buttons, fields and toasts use 28px, half their height, so one li
 One filled 56px button per form (`BusyButton` swaps its label for a spinner), 56px outlined for Google, 48px text for lesser actions. New chat is a 64px violet circle beside the tab bar.
 
 ### Inputs
-Filled, hairline border, 1.5px violet on focus, error border and message below. Search sits on the band: 14% `onBand` fill, no resting border. The composer is borderless with a 24px radius, grows to five lines, and its 48px send circle scales from 0.88 to 1 when there is text.
+Filled, hairline border, 1.5px violet on focus, error border and message below. Search sits on the band: 14% `onBand` fill, no resting border. The composer floats: no strip or fill behind it, only `Glass` pieces over the messages. Its 52px glass pill (65% fill) holds the photo button, a field that grows to five lines, and the emoji button; the 52px send circle pops in beside it only when there is text. The editing and upload notes open inside the pill, and the emoji panel is a second glass card below it.
 
 ### Tiles and cards
 Filter tiles (All chats, Unread, Online) hold an icon, bold count and label; the selected one gains a 2px border in the tint's ink. Settings opens with the person: a 104px avatar, name, email, about and a tonal Edit profile button, with no card around them. Below, hairline cards hold the theme picker and rows with 38px tinted icon circles; a row shows its current value before the chevron. The theme picker is three tiny chats (Light, Dark, Auto split on a slant) painted from the real `ChatColors` and the chosen chat background; the selected one gains a 2.5px violet ring.
+
+Someone else's profile: a 128px avatar with a 6px ring in the page colour, name, a status pill (mint with a dot when online, grey with the last-seen time otherwise), a 48px Message button back to the chat, then one `SectionCard` with About, Email (tap to copy, the icon turns to a tick) and the joining date.
 
 ### Glass tab bar
 Chats, People and Settings, each icon over label, in a 64px stadium with a 4px inset. The highlight springs to the tapped tab, stretches with speed and follows a finger, with a haptic tick per tab.
 
 ### Avatars
-`PersonAvatar` shows a photo or an `AvatarDesign`. Everyone has a design derived from their ID until they choose; it also covers photo loading and failure. Sizes: 30 beside bubbles, 40 in the chat header, 52 in rows, 96 on the People wall, 120 on profiles. The presence dot is 27% of the size with a 2px ring in the colour behind it (`backdrop`).
+`PersonAvatar` shows a photo or an `AvatarDesign`. Everyone has a design derived from their ID until they choose; it also covers photo loading and failure. Sizes: 30 beside bubbles, 40 in the chat header, 52 in rows, 96 on the People wall, 120 on your own profile, 128 on someone else's. The presence dot is 27% of the size with a 2px ring in the colour behind it (`backdrop`).
 
 ### Message bubbles
-At most 80% of the width, all corners 22px, no tail. Messages within five minutes sit 3px apart, groups 12px, and the other person's avatar joins the last of a group. Time sits inside; mine adds clock, check, or violet double check for sending, sent, read.
+Up to 84% of the row, 22px corners. Messages from one person within five minutes form a group: 3px apart, 7px corners where they meet on the sender's side, one 30px avatar and one time on the last bubble. A pending message always shows its state. Groups sit 14px apart; days are separated by a small grey pill. A bubble shrinks to 96% while pressed, and holding it opens its actions. A round arrow button pops up once the newest messages are more than 320px away, and sending returns there.
 
 ### Motion
 `Motion.quick` 160ms for small state changes, `standard` 240ms for tabs, bubbles and switches, `expressive` 420ms for icon turns, list settling and theme fades, all on `easeOutQuart`. The logo assembles in 900ms, in the app and on Android 12+ launch; tap an animated logo to replay it. Rows settle in 35ms apart on first load only. Avatars fly between screens. In-app motion stops when the phone asks to remove animations.

@@ -41,6 +41,8 @@ class _ConversationAppBarState extends State<ConversationAppBar> {
             borderRadius: BorderRadius.circular(Corner.control),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
+                // A snapshot would freeze the profile's own entrance.
+                allowSnapshotting: false,
                 builder: (_) => ContactProfileScreen(profile: peer),
               ),
             ),

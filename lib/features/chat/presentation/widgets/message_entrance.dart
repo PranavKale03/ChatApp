@@ -26,7 +26,7 @@ class _MessageEntranceState extends State<MessageEntrance> {
     if (!_animates) return widget.child;
     return TweenAnimationBuilder(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: Motion.of(context, Motion.standard),
+      duration: Motion.of(context, Motion.expressive),
       curve: Motion.curve,
       child: widget.child,
       builder: (context, progress, child) => ClipRect(
@@ -37,7 +37,7 @@ class _MessageEntranceState extends State<MessageEntrance> {
           child: Opacity(
             opacity: progress,
             child: Transform.scale(
-              scale: 0.85 + 0.15 * progress,
+              scale: 0.7 + 0.3 * progress,
               alignment: widget.isMine
                   ? Alignment.bottomRight
                   : Alignment.bottomLeft,

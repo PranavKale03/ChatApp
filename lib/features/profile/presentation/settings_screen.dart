@@ -3,6 +3,7 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
+import 'package:kinline/core/widgets/section_card.dart';
 import 'package:kinline/features/chat/presentation/wallpaper_sheet.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/profile/presentation/profile_screen.dart';
@@ -34,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         children: [
           const _Profile(),
-          _Card(
+          SectionCard(
             child: ValueListenableBuilder(
               valueListenable: context.session.wallpaper,
               builder: (context, saved, _) {
@@ -66,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
               },
             ),
           ),
-          _Card(
+          SectionCard(
             child: _Row(
               icon: LucideIcons.logOut,
               tint: context.chatColors.coral,
@@ -76,28 +77,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-      child: Material(
-        color: context.colors.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Corner.card),
-          side: BorderSide(color: context.colors.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: child,
       ),
     );
   }
@@ -130,7 +109,7 @@ class _Row extends StatelessWidget {
     return ListTile(
       minTileHeight: 64,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: _IconDot(icon, tint),
+      leading: IconDot(icon, tint),
       title: Text(
         label,
         style: context.text.titleMedium?.copyWith(color: color),
@@ -152,20 +131,6 @@ class _Row extends StatelessWidget {
       onTap: onTap,
     );
   }
-}
-
-class _IconDot extends StatelessWidget {
-  const _IconDot(this.icon, this.tint);
-
-  final IconData icon;
-  final Tint tint;
-
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: 19,
-    backgroundColor: tint.fill,
-    child: Icon(icon, size: 20, color: tint.ink),
-  );
 }
 
 /// Who is signed in, at the top of the page.

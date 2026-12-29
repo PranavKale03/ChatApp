@@ -1,5 +1,6 @@
 // Fills the local Firebase emulators with made-up people and chats.
 // Run with: dart run tool/seed_emulators.dart
+// People who already exist, and their chats, are left as they are.
 // ignore_for_file: avoid_print
 import 'dart:convert';
 import 'dart:io';
@@ -13,7 +14,7 @@ final _http = HttpClient();
 Future<void> main() async {
   final myId = await _createAccount();
   final now = DateTime.now();
-  await _save('users/$myId', _person(myId, 'Priya Kale', email, now, true));
+  await _create('users/$myId', _person(myId, 'Priya Kale', email, now, true));
 
   // (name, email, online, minutes since the last message, unread, messages).
   // A leading ">" marks a message from the demo account.
@@ -74,15 +75,172 @@ Future<void> main() async {
     ),
     ('Baba', 'baba', false, 1720, 0, ['>Will call after lunch.']),
     ('Kabir Anand', 'kabir', false, 4600, 0, ['That works for me, thanks.']),
+    (
+      'Ananya Deshpande',
+      'ananya',
+      true,
+      12,
+      3,
+      [
+        'I found the cafe you mentioned',
+        'It has a rooftop!',
+        'Sunday brunch? I can book a table for four.',
+      ],
+    ),
+    ('Nikhil Shetty', 'nikhil', true, 41, 2, _longChat),
+    (
+      'Tara Fernandes',
+      'tara',
+      false,
+      68,
+      0,
+      [
+        'Your parcel came to my place again',
+        '>Ha, sorry! I will pick it up this evening.',
+      ],
+    ),
+    (
+      'Arjun Nair',
+      'arjun',
+      true,
+      130,
+      5,
+      [
+        'Match at 6?',
+        'We are two players short',
+        'Bring your brother',
+        'And the good ball',
+        'Hello??',
+      ],
+    ),
+    (
+      'Zoya Khan',
+      'zoya',
+      false,
+      215,
+      0,
+      ['>Slides are in the shared folder.', 'Perfect, reading them now.'],
+    ),
+    (
+      'Vikram Subramaniam Iyer',
+      'vikram',
+      false,
+      290,
+      1,
+      [
+        'Could you look over the contract before Thursday? Page four has the part about notice periods that we discussed.',
+      ],
+    ),
+    (
+      'Leela Aunty',
+      'leela',
+      false,
+      400,
+      0,
+      ['Happy birthday beta!', '>Thank you aunty! Come over for cake.'],
+    ),
+    (
+      'Farhan Ali',
+      'farhan',
+      true,
+      560,
+      0,
+      [
+        'Landed in Pune',
+        '>Welcome back! How was the flight?',
+        'Long. Need chai.',
+      ],
+    ),
+    (
+      'Neha Kulkarni',
+      'neha',
+      false,
+      900,
+      0,
+      ['>Is the yoga class still at 7?', 'Yes, same room.'],
+    ),
+    (
+      'Omkar Jadhav',
+      'omkar',
+      false,
+      1300,
+      1,
+      ['The bike is ready, you can collect it any time after ten.'],
+    ),
+    (
+      'Riya Sen',
+      'riya',
+      true,
+      1600,
+      0,
+      ['>Loved the painting!', 'It is yours if you want it.'],
+    ),
+    (
+      'Samir Gupta',
+      'samir',
+      false,
+      2100,
+      0,
+      ['Invoice sent.', '>Got it, paying today.'],
+    ),
+    (
+      'Pooja Bhatt',
+      'pooja',
+      false,
+      2900,
+      0,
+      ['Which school did you choose in the end?', '>The one near the park.'],
+    ),
+    (
+      'Harsh Vora',
+      'harsh',
+      false,
+      3500,
+      0,
+      ['>Can you share the recipe?', 'Sure, but it is mostly butter.'],
+    ),
+    (
+      'Mitali Roy',
+      'mitali',
+      true,
+      5800,
+      0,
+      ['New number, save this one.', '>Saved.'],
+    ),
+    (
+      'Yash Thakur',
+      'yash',
+      false,
+      8700,
+      0,
+      ['>Good luck for the interview!', 'It went well, I think.'],
+    ),
+    (
+      'Gauri Pawar',
+      'gauri',
+      false,
+      13000,
+      0,
+      ['The plants survived.', '>You are a hero.'],
+    ),
+    (
+      'Ibrahim Shaikh',
+      'ibrahim',
+      false,
+      21000,
+      0,
+      ['>Eid Mubarak!', 'Thank you! Come for biryani.'],
+    ),
   ];
 
   for (final (name, user, online, minutesAgo, unread, messages) in people) {
     final id = 'demo${user[0].toUpperCase()}${user.substring(1)}';
     final seen = now.subtract(Duration(minutes: minutesAgo));
-    await _save(
+    final isNew = await _create(
       'users/$id',
       _person(id, name, '$user@example.com', seen, online),
     );
+    if (!isNew) continue;
     await _save('users/$myId/my_users/$id', {});
     for (final (index, raw) in messages.indexed) {
       final left = messages.length - 1 - index;
@@ -101,13 +259,56 @@ Future<void> main() async {
   }
 
   // Not a contact yet, so there is someone to find with "New chat".
-  await _save(
+  await _create(
     'users/demoMeera',
     _person('demoMeera', 'Meera Joshi', 'meera@example.com', now, true),
   );
   _http.close();
   print('Ready. Sign in with $email / $password');
 }
+
+/// Long enough to scroll through.
+const _longChat = [
+  '>Goa plan: are we doing this or not?',
+  'We are doing this.',
+  'I already told my manager.',
+  '>Brave. How many of us?',
+  'Six. Maybe seven if Yash gets leave.',
+  '>Train or road?',
+  'Road. Two cars.',
+  'Leaving Friday at 5 in the morning.',
+  '>Five?!',
+  'Four thirty if you want breakfast at the ghat.',
+  '>Fine. Five it is.',
+  'Who is driving the second car?',
+  '>Me, if someone else does the way back.',
+  'Arjun can do the way back.',
+  '>Does Arjun know that?',
+  'He will on Sunday.',
+  '>Where are we staying?',
+  'There is a house near Palolem. Four rooms, five minutes from the beach.',
+  'It has a kitchen too.',
+  '>Who cooks?',
+  'Nobody. But it has one.',
+  '>What does it cost each?',
+  'About 3,200 for two nights.',
+  'Less if Yash comes.',
+  '>Okay, that is good.',
+  '>Book it.',
+  'Need an advance today.',
+  '>Sending you my share now.',
+  'Got it. Thanks!',
+  '>Should I bring the speaker?',
+  'Yes, and the long charging cable.',
+  'And sunscreen. Last time was a disaster.',
+  '>You looked like a tomato.',
+  'We do not talk about that.',
+  '>There is a photo.',
+  'Delete the photo.',
+  '>Never.',
+  'House is booked!',
+  'Sending everyone the address tonight.',
+];
 
 String _millis(DateTime date) => '${date.millisecondsSinceEpoch}';
 
@@ -143,7 +344,16 @@ Future<String> _createAccount() async {
   return reply['localId'] as String;
 }
 
-Future<void> _save(String path, Map<String, Object> data) => _send(
+/// False, changing nothing, when [path] is already there.
+Future<bool> _create(String path, Map<String, Object> data) async {
+  final reply = await _save('$path?currentDocument.exists=false', data);
+  return reply['error'] == null;
+}
+
+Future<Map<String, dynamic>> _save(
+  String path,
+  Map<String, Object> data,
+) => _send(
   'PATCH',
   'http://127.0.0.1:8080/v1/projects/$project/databases/(default)/documents/$path',
   {

@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
+import 'package:kinline/core/widgets/glass.dart';
 import 'package:kinline/core/widgets/select_turn.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -115,9 +114,8 @@ class _GlassTabBarState extends State<GlassTabBar>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Fades the list out, so no scraps of text show around the glass.
+        // Quiets the list below the bar. Behind the glass it stays visible.
         Positioned.fill(
-          top: -Space.xl,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -126,10 +124,9 @@ class _GlassTabBarState extends State<GlassTabBar>
                   end: Alignment.bottomCenter,
                   colors: [
                     surface.withValues(alpha: 0),
-                    surface.withValues(alpha: 0.85),
-                    surface,
+                    surface.withValues(alpha: 0.96),
                   ],
-                  stops: const [0, 0.55, 1],
+                  stops: const [0.35, 0.8],
                 ),
               ),
             ),
@@ -164,51 +161,18 @@ class _GlassTabBarState extends State<GlassTabBar>
   }
 
   Widget _buildGlass(BuildContext context) {
-    final colors = context.colors;
-    final isDark = colors.brightness == Brightness.dark;
-    const shape = StadiumBorder();
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: shape,
-        shadows: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.16),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipPath(
-        clipper: const ShapeBorderClipper(shape: shape),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color:
-                  (isDark
-                          ? colors.surfaceContainerHigh
-                          : colors.surfaceContainerLowest)
-                      .withValues(alpha: 0.74),
-              // The lit rim that makes it read as glass.
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.9),
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(_inset),
-              child: SizedBox(
-                height: _height - _inset * 2,
-                // The height is fixed, so text can only grow so far.
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.3,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) =>
-                        _buildTabs(constraints.maxWidth / widget.tabs.length),
-                  ),
-                ),
-              ),
+    return Glass(
+      radius: _height / 2,
+      child: Padding(
+        padding: const EdgeInsets.all(_inset),
+        child: SizedBox(
+          height: _height - _inset * 2,
+          // The height is fixed, so text can only grow so far.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  _buildTabs(constraints.maxWidth / widget.tabs.length),
             ),
           ),
         ),
@@ -240,7 +204,11 @@ class _GlassTabBarState extends State<GlassTabBar>
             },
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: context.colors.primaryContainer,
+                color: context.colors.onSurface.withValues(
+                  alpha: context.colors.brightness == Brightness.dark
+                      ? 0.14
+                      : 0.07,
+                ),
                 shape: const StadiumBorder(),
               ),
             ),
@@ -284,7 +252,7 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isLit
         ? context.colors.onPrimaryContainer
-        : context.colors.onSurfaceVariant;
+        : context.colors.onSurface;
     return Semantics(
       button: true,
       selected: isSelected,

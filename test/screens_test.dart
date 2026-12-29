@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_theme.dart';
@@ -12,6 +13,7 @@ import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
 import 'package:kinline/features/contacts/presentation/widgets/chat_tile.dart';
 import 'package:kinline/features/contacts/presentation/widgets/person_tile.dart';
+import 'package:kinline/features/profile/presentation/contact_profile_screen.dart';
 import 'package:kinline/features/profile/presentation/widgets/theme_picker.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -133,6 +135,35 @@ void main() {
         theme: theme,
       );
       expect(find.text('99+'), findsOneWidget);
+
+      await show(
+        tester,
+        ContactProfileScreen(
+          profile: UserProfile(
+            id: 'peer',
+            name: peer.name,
+            email: 'someone.with.a.long.address@example.com',
+            createdAt: DateTime(2020, 12, 30),
+            lastActive: DateTime(2020, 12, 30, 23, 59),
+          ),
+        ),
+        textScale: 2,
+        theme: theme,
+      );
+      Object? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') copied = call.arguments;
+          return null;
+        },
+      );
+      final copy = find.bySemanticsLabel(RegExp('Copy email'));
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(copied, {'text': 'someone.with.a.long.address@example.com'});
+      expect(find.bySemanticsLabel(RegExp('Copied')), findsOneWidget);
 
       await show(
         tester,
