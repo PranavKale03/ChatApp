@@ -21,11 +21,23 @@ flutter run --dart-define=USE_EMULATORS=true
 
 Sign in with `demo@example.com` / `demo1234`. Demo data disappears when the emulators stop. Google sign-in and push notifications need a real Firebase project.
 
+### Try the demo on a phone
+
+The phone and this computer must be on the same Wi-Fi. Anyone on that network can reach the demo data while it is shared.
+
+```sh
+# With the emulators running and filled, using this computer's Wi-Fi address
+node tool/share_emulators.mjs 192.168.1.20
+flutter build apk --profile --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=192.168.1.20
+```
+
+This makes a separate app called Kinline Demo. Release builds never use the emulators.
+
 ## Connect a Firebase project
 
 1. Create a project and turn on Email/Password and Google sign-in, Firestore, Storage and Cloud Messaging.
-2. Choose your application ID, then change it in `android/app/build.gradle.kts` and in the Runner target in Xcode.
-3. Run `flutterfire configure`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
+2. Register an Android app with the ID `com.beyondzero.kinline`. For iOS, set your bundle ID in the Runner target in Xcode first.
+3. Run `flutterfire configure`, which writes `lib/firebase_options.dart` and `android/app/google-services.json`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
 4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`.
 
 ## Build for Google Play

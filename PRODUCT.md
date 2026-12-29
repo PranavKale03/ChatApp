@@ -21,7 +21,7 @@ Contacts are added deliberately by email. No phone number is needed and no addre
 - Flutter, Android and iOS only. Firebase Auth, Firestore, Storage and Messaging.
 - Existing Firestore field names stay compatible. Conversation IDs are the two user IDs in alphabetical order.
 - Open: the owner's own Firebase project. The configured project's API key is invalid.
-- Open: application ID, which must change together with the new Firebase project.
+- Android application ID: `com.beyondzero.kinline`, chosen by the user. The iOS bundle ID is still the old one.
 
 ## Brand Commitments
 - Name: Kinline (replaces "We Chat"). Chosen on the user's delegation; no trademark clearance done.

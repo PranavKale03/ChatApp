@@ -1,4 +1,4 @@
-package app.kinline
+package com.beyondzero.kinline
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

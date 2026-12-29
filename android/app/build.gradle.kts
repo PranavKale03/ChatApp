@@ -2,9 +2,13 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Google sign-in needs this file. Get it from your Firebase project for the application ID below.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 // Your release key, kept out of git. The README shows how to make one.
@@ -14,7 +18,7 @@ val releaseKey = Properties().apply {
 }
 
 android {
-    namespace = "app.kinline"
+    namespace = "com.beyondzero.kinline"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,9 +28,8 @@ android {
     }
 
     defaultConfig {
-        // Must match google-services.json. Change both together when the app moves to
-        // its own Firebase project.
-        applicationId = "com.harshRajpurohit.we_chat"
+        // Permanent once the app is on Google Play.
+        applicationId = "com.beyondzero.kinline"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -51,6 +54,8 @@ android {
     }
 
     buildTypes {
+        // The demo build. It installs beside the real app.
+        maybeCreate("profile").applicationIdSuffix = ".demo"
         release {
             // Without a key, release builds still run locally, but Google Play rejects them.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")

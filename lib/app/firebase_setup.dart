@@ -15,7 +15,10 @@ import 'package:kinline/firebase_options.dart';
 
 /// Run with `--dart-define=USE_EMULATORS=true` to develop against the local
 /// Firebase emulators. See the README.
-const _useEmulators = bool.fromEnvironment('USE_EMULATORS') && kDebugMode;
+const _useEmulators = bool.fromEnvironment('USE_EMULATORS') && !kReleaseMode;
+
+/// This computer's address on the Wi-Fi, for trying a demo build on a phone.
+const _emulatorHost = String.fromEnvironment('EMULATOR_HOST');
 
 Future<AppServices> setUpFirebase() async {
   final options = DefaultFirebaseOptions.currentPlatform;
@@ -27,7 +30,11 @@ Future<AppServices> setUpFirebase() async {
 
   if (_useEmulators) {
     // The Android emulator reaches this computer at 10.0.2.2.
-    final host = Platform.isAndroid ? '10.0.2.2' : 'localhost';
+    final host = _emulatorHost.isNotEmpty
+        ? _emulatorHost
+        : Platform.isAndroid
+        ? '10.0.2.2'
+        : 'localhost';
     await auth.useAuthEmulator(host, 9099);
     firestore.useFirestoreEmulator(host, 8080);
     await storage.useStorageEmulator(host, 9199);
