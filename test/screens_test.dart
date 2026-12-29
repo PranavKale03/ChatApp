@@ -12,7 +12,7 @@ import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
 import 'package:kinline/features/contacts/presentation/widgets/chat_tile.dart';
 import 'package:kinline/features/contacts/presentation/widgets/person_tile.dart';
-import 'package:kinline/features/profile/presentation/widgets/theme_switch.dart';
+import 'package:kinline/features/profile/presentation/widgets/theme_picker.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +137,7 @@ void main() {
       await show(
         tester,
         Scaffold(
-          body: const Center(child: ThemeSwitch()),
+          body: const Center(child: ThemePicker()),
           bottomNavigationBar: GlassTabBar(
             selected: 0,
             onSelected: (_) {},

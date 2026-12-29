@@ -3,7 +3,8 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _names = ['Plain', 'Sage', 'Mist', 'Peach', 'Rose', 'Sea'];
+/// In the order of `ChatColors.wallpapers`.
+const wallpaperNames = ['Plain', 'Sage', 'Mist', 'Peach', 'Rose', 'Sea'];
 
 /// Applies a background the moment it is tapped. Opened over a chat, the chat
 /// stays undimmed as the preview.
@@ -39,7 +40,7 @@ Future<void> showWallpaperSheet(BuildContext context, {bool overChat = false}) {
                   for (final (index, color)
                       in context.chatColors.wallpapers.indexed)
                     _Swatch(
-                      name: _names[index],
+                      name: wallpaperNames[index],
                       color: color,
                       isSelected: index == selected,
                       onTap: () => wallpaper.choose(index),
