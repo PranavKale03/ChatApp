@@ -7,6 +7,7 @@ import 'package:kinline/features/auth/data/auth_repository.dart';
 import 'package:kinline/features/chat/data/chat_repository.dart';
 import 'package:kinline/features/chat/data/wallpaper_preference.dart';
 import 'package:kinline/features/contacts/data/contact_repository.dart';
+import 'package:kinline/features/notifications/data/notification_repository.dart';
 import 'package:kinline/features/profile/data/profile_repository.dart';
 
 /// What the app needs before anyone has signed in.
@@ -25,6 +26,7 @@ class UserSession {
     required this.profile,
     required this.contacts,
     required this.chats,
+    required this.notifications,
     this.displayName,
     this.photoUrl,
   });
@@ -36,6 +38,7 @@ class UserSession {
   final ProfileRepository profile;
   final ContactRepository contacts;
   final ChatRepository chats;
+  final NotificationRepository notifications;
   // Not late: it must be loaded before the first chat opens.
   final wallpaper = WallpaperPreference();
 
@@ -47,6 +50,7 @@ class UserSession {
         imageUrl: photoUrl,
       );
       await profile.setOnline(true);
+      await notifications.connect();
     } catch (error, stack) {
       // Chatting still works without presence, so carry on.
       log('Session start was incomplete', error: error, stackTrace: stack);
@@ -64,19 +68,20 @@ class UserSession {
       await step(contacts.forget(id));
     }
     await step(contacts.eraseBlocked());
+    await step(notifications.erase());
     await step(profile.erase());
   }
 
-  bool _askedForPush = false;
-
-  /// Asks after the first sent message, when a reply is worth hearing about.
-  Future<void> offerPush() async {
-    if (_askedForPush) return;
-    _askedForPush = true;
+  /// Goes offline and stops this phone's notifications, before signing out.
+  Future<void> end() async {
     try {
-      await profile.registerForPush();
+      await Future.wait([
+        profile.setOnline(false),
+        notifications.disconnect(),
+        // A slow connection mustn't hold the person here.
+      ]).timeout(const Duration(seconds: 3));
     } catch (error, stack) {
-      log('Push registration failed', error: error, stackTrace: stack);
+      log('Session end was incomplete', error: error, stackTrace: stack);
     }
   }
 }

@@ -17,6 +17,7 @@ import 'package:kinline/features/chat/presentation/widgets/jump_to_newest.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_entrance.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/notifications/presentation/notification_choice.dart';
 import 'package:material_ui/material_ui.dart';
 
 void openConversation(BuildContext context, UserProfile peer) => Navigator.of(
@@ -40,9 +41,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final _scroll = ScrollController();
   final _sinceFirstMessages = Stopwatch();
   String? _newestId;
+  late final _notifications = context.session.notifications;
   late final _lifecycle = AppLifecycleListener(
-    onResume: () => _controller.isVisible = true,
-    onPause: () => _controller.isVisible = false,
+    onResume: _updateVisibility,
+    onPause: _updateVisibility,
   );
 
   @override
@@ -53,7 +55,34 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Runs again when another screen covers this one, or leaves it.
+    _isOnTop = ModalRoute.isCurrentOf(context) ?? true;
+    _updateVisibility();
+  }
+
+  bool _isOnTop = true;
+
+  /// A chat under another screen isn't being read.
+  void _updateVisibility() {
+    final id = widget.peer.id;
+    if (_isOnTop) {
+      _notifications.visibleChat = id;
+    } else if (_notifications.visibleChat == id) {
+      _notifications.visibleChat = null;
+    }
+    final state = WidgetsBinding.instance.lifecycleState;
+    final isVisible = _isOnTop && state != AppLifecycleState.paused;
+    _controller.isVisible = isVisible;
+    if (isVisible) _notifications.seen(widget.peer).ignore();
+  }
+
+  @override
   void dispose() {
+    if (_notifications.visibleChat == widget.peer.id) {
+      _notifications.visibleChat = null;
+    }
     _lifecycle.dispose();
     _controller.dispose();
     _scroll.dispose();
@@ -135,7 +164,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Composer(controller: _controller),
+        child: Composer(
+          controller: _controller,
+          onSent: () => offerNotifications(context, widget.peer),
+        ),
       ),
     );
   }

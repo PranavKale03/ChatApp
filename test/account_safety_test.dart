@@ -19,6 +19,7 @@ import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/block_person.dart';
 import 'package:kinline/features/contacts/presentation/new_chat_sheet.dart';
 import 'package:kinline/features/contacts/presentation/report_sheet.dart';
+import 'package:kinline/features/notifications/data/notification_repository.dart';
 import 'package:kinline/features/profile/data/profile_repository.dart';
 import 'package:kinline/features/profile/presentation/avatar_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,7 @@ void main() {
           profile: _Profile(),
           contacts: _Contacts(),
           chats: _Chats(),
+          notifications: _Notifications(),
         ),
         child: MaterialApp(
           theme: theme ?? AppTheme.light,
@@ -107,6 +109,7 @@ void main() {
       'erase messages b',
       'forget b',
       'erase blocked',
+      'erase devices',
       'erase profile',
       'delete account',
     ]);
@@ -304,6 +307,14 @@ class _Chats extends Fake implements ChatRepository {
   @override
   Future<void> eraseSent(String peerId) async =>
       _calls.add('erase messages $peerId');
+}
+
+class _Notifications extends Fake implements NotificationRepository {
+  @override
+  Future<void> erase() async => _calls.add('erase devices');
+
+  @override
+  Future<void> forget(String peerId) async {}
 }
 
 class _Profile extends Fake implements ProfileRepository {

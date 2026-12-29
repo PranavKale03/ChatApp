@@ -9,6 +9,7 @@ import 'package:kinline/features/auth/presentation/delete_account_screen.dart';
 import 'package:kinline/features/chat/presentation/wallpaper_sheet.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/blocked_people_screen.dart';
+import 'package:kinline/features/notifications/presentation/notification_choice.dart';
 import 'package:kinline/features/profile/presentation/profile_screen.dart';
 import 'package:kinline/features/profile/presentation/widgets/theme_picker.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -19,11 +20,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _signOut(BuildContext context) async {
     final auth = context.auth;
-    // Don't let a slow connection hold the person here.
-    await context.session.profile
-        .setOnline(false)
-        .timeout(const Duration(seconds: 3))
-        .catchError((_) {});
+    await context.session.end();
     await auth.signOut();
   }
 
@@ -75,11 +72,17 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           SectionCard(
-            child: SectionRow(
-              icon: LucideIcons.ban,
-              tint: context.chatColors.lilac,
-              label: 'Blocked people',
-              onTap: () => _open(context, const BlockedPeopleScreen()),
+            child: Column(
+              children: [
+                const NotificationRow(),
+                const Divider(indent: 74, endIndent: 20),
+                SectionRow(
+                  icon: LucideIcons.ban,
+                  tint: context.chatColors.lilac,
+                  label: 'Blocked people',
+                  onTap: () => _open(context, const BlockedPeopleScreen()),
+                ),
+              ],
             ),
           ),
           SectionCard(

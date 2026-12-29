@@ -1,23 +1,16 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:kinline/core/avatar/avatar_design.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 
 /// Reads and writes the signed-in user's own profile.
 class ProfileRepository {
-  ProfileRepository(
-    this._firestore,
-    this._storage,
-    this._messaging,
-    this._userId,
-  );
+  ProfileRepository(this._firestore, this._storage, this._userId);
 
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
-  final FirebaseMessaging _messaging;
   final String _userId;
 
   DocumentReference<Map<String, dynamic>> get _doc =>
@@ -76,16 +69,6 @@ class ProfileRepository {
     'is_online': isOnline,
     'last_active': millisFromDate(DateTime.now()),
   });
-
-  /// Stores this device's push token so a server can notify it.
-  Future<void> registerForPush() async {
-    final settings = await _messaging.requestPermission();
-    if (settings.authorizationStatus == AuthorizationStatus.denied) return;
-    // register() needs installation-id targeting enabled on a server first.
-    // ignore: deprecated_member_use
-    final token = await _messaging.getToken();
-    if (token != null) await _doc.update({'push_token': token});
-  }
 }
 
 /// Deleting a file that is already gone is fine.

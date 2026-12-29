@@ -53,6 +53,70 @@ void main() {
     expect(controller.chatsMatching(''), hasLength(2));
     controller.dispose();
   });
+
+  test('only new, recent, unread messages from others are announced', () async {
+    final contacts = _Contacts({'a': 'Asha', 'b': 'Baba'});
+    contacts.ids.add({'a'});
+    final chats = _LiveChats();
+    final announced = <String>[];
+    final controller = ChatListController(
+      contacts,
+      chats,
+      onArrival: (peer, message) => announced.add('${peer.id} ${message.body}'),
+    );
+    final now = DateTime.now();
+    Future<void> arrive(
+      String peerId,
+      String body, {
+      Duration age = Duration.zero,
+      String? from,
+      DateTime? readAt,
+    }) {
+      chats
+          .last(peerId)
+          .add(
+            Message(
+              id: body,
+              fromId: from ?? peerId,
+              toId: 'me',
+              body: body,
+              sentAt: now.subtract(age),
+              readAt: readAt,
+            ),
+          );
+      return pumpEventQueue();
+    }
+
+    await pumpEventQueue();
+    await arrive('a', 'waiting', age: const Duration(seconds: 50));
+    expect(announced, isEmpty);
+    await arrive('a', 'new', age: const Duration(seconds: 40));
+    await arrive('a', 'mine', age: const Duration(seconds: 30), from: 'me');
+    await arrive('a', 'read', age: const Duration(seconds: 20), readAt: now);
+    // Deleting the newest message brings back an older one.
+    await arrive('a', 'new', age: const Duration(seconds: 40));
+    expect(announced, ['a new']);
+
+    // The first message from someone new.
+    contacts.ids.add({'a', 'b'});
+    await pumpEventQueue();
+    await arrive('b', 'hello', age: const Duration(seconds: 10));
+    expect(announced, ['a new', 'b hello']);
+    controller.dispose();
+  });
+}
+
+class _LiveChats extends Fake implements ChatRepository {
+  final _last = <String, StreamController<Message?>>{};
+
+  StreamController<Message?> last(String id) =>
+      _last.putIfAbsent(id, StreamController.broadcast);
+
+  @override
+  Stream<Message?> watchLastMessage(String peerId) => last(peerId).stream;
+
+  @override
+  Stream<int> watchUnreadCount(String peerId) => Stream.value(0);
 }
 
 class _Contacts extends Fake implements ContactRepository {

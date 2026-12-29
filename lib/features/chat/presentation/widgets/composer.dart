@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/feedback.dart';
@@ -16,9 +14,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Writes, edits and sends messages.
 class Composer extends StatefulWidget {
-  const Composer({super.key, required this.controller});
+  const Composer({super.key, required this.controller, required this.onSent});
 
   final ConversationController controller;
+
+  /// Called once the server has a new message.
+  final VoidCallback onSent;
 
   @override
   State<Composer> createState() => _ComposerState();
@@ -68,7 +69,7 @@ class _ComposerState extends State<Composer> {
     if (!isEdit) _text.clear();
     try {
       await sending;
-      if (mounted) unawaited(context.session.offerPush());
+      if (mounted && !isEdit) widget.onSent();
     } catch (_) {
       if (!mounted) return;
       if (_text.text.isEmpty) _text.text = text;

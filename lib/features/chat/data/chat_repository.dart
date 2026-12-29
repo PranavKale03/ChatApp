@@ -39,12 +39,13 @@ class ChatRepository {
           .snapshots()
           .map((snapshot) => _parse(snapshot).firstOrNull);
 
-  Stream<int> watchUnreadCount(String peerId) =>
+  Query<Map<String, dynamic>> _unread(String peerId) =>
       _messages(peerId)
           .where('toId', isEqualTo: userId)
-          .where('read', isEqualTo: '')
-          .snapshots()
-          .map((snapshot) => snapshot.size);
+          .where('read', isEqualTo: '');
+
+  Stream<int> watchUnreadCount(String peerId) =>
+      _unread(peerId).snapshots().map((snapshot) => snapshot.size);
 
   Future<void> sendText(String peerId, String text) =>
       _send(peerId, text, MessageType.text);
@@ -97,6 +98,10 @@ class ChatRepository {
     }
     return batch.commit();
   }
+
+  /// For when the messages aren't loaded, as from a notification.
+  Future<void> markAllRead(String peerId) async =>
+      markRead(peerId, _parse(await _unread(peerId).get()));
 
   Future<void> _send(String peerId, String body, MessageType type) async {
     final now = DateTime.now();

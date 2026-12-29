@@ -14,6 +14,10 @@ class AvatarArt extends StatelessWidget {
       CustomPaint(size: Size.infinite, painter: _AvatarPainter(design));
 }
 
+/// Draws [design] without a widget, for a picture outside the app.
+void paintAvatar(Canvas canvas, Size size, AvatarDesign design) =>
+    _AvatarPainter(design).paint(canvas, size);
+
 typedef _Palette = ({Color ground, Color main, Color accent, Color spark});
 
 const _palettes = <_Palette>[

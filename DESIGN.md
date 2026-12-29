@@ -187,8 +187,13 @@ Up to 84% of the row, 22px corners. Messages from one person within five minutes
 ### Toasts
 A pill in the band's plum (raised neutral with a hairline in dark), hugging its text, at the bottom above whatever floats there. A 36px tinted circle leads it: mint tick for done, coral warning for a problem, sun for information. One optional lilac action, such as Undo; with large text it moves below the message. Stays 4s, or 7s with an action or a longer message. Use `context.showMessage(text, tone: ...)`, never a bare `SnackBar`.
 
+### Notifications
+**In the app:** `MessageBanner` drops from the top (420ms) when someone writes and their chat isn't on screen: a white card on the plum band (raised neutral with a hairline in dark), 28px corners, 48px avatar, name, two lines of the message, and the logo's halves. It stays 5s; tap to open, push up to dismiss.
+**On the phone:** Android's conversation layout, so the avatar leads and the white logo mark sits on a plum badge. One notification per chat, holding its new messages. Never put a second style on top of the phone's own.
+**Asking:** a `BrandDialog` with the other person's avatar and a bell that rings once, after the first sent message. The phone's own question follows only a yes.
+
 ### Sheets and dialogs
-Both repeat the app's own frame. `SheetFrame` puts a tinted icon circle, title and subtitle on the band, and the page rises over it (560ms) while the logo's coral and sun halves unfold in the corner. Open it with `showSheet`; rows are `SheetChoices` of `SectionRow(opens: false)` that settle in. `context.confirm` shows a `BrandDialog`: a 76px picture across the edge of the band, a centred question, and two equal buttons that stack at large text. The page behind is dimmed with plum in light, black in dark.
+Both repeat the app's own frame. `SheetFrame` puts a tinted icon circle, title and subtitle on the band, and the page rises over it (560ms) while the logo's coral and sun halves unfold in the corner. Open it with `showSheet`; rows are `SheetChoices` of `SectionRow(opens: false)` that settle in. `context.confirm` shows a `BrandDialog`: a 76px picture across the edge of the band, a centred question, and two equal buttons that stack at large text. The action is red unless `isCareful: false`. The page behind is dimmed with plum in light, black in dark.
 
 ### Empty states
 `EmptyState` always has an `EmptyArt`: a 260x190 scene on a tinted circle, built from avatars, bubbles and logo colours. Pick the scene by meaning: chats, people, caughtUp, asleep, noMatch, safe, disconnected, or hello for one person. A scene assembles in 1.2s, breathes five times, then rests; a tap replays it. With reduced motion it appears finished.

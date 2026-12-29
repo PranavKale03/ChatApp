@@ -10,6 +10,7 @@ import 'package:kinline/features/chat/data/message.dart';
 import 'package:kinline/features/chat/presentation/conversation_screen.dart';
 import 'package:kinline/features/contacts/data/contact_repository.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/notifications/data/notification_repository.dart';
 import 'package:kinline/features/profile/data/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -47,6 +48,7 @@ void main() {
             profile: _Profile(),
             contacts: _Contacts(),
             chats: chats,
+            notifications: _Notifications(),
           ),
           child: MaterialApp(
             theme: AppTheme.light,
@@ -105,5 +107,13 @@ class _Contacts extends Fake implements ContactRepository {
 }
 
 class _Profile extends Fake implements ProfileRepository {}
+
+class _Notifications extends Fake implements NotificationRepository {
+  @override
+  String? visibleChat;
+
+  @override
+  Future<void> seen(UserProfile peer) async {}
+}
 
 class _Auth extends Fake implements AuthRepository {}

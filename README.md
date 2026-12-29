@@ -19,7 +19,7 @@ dart run tool/seed_emulators.dart
 flutter run --dart-define=USE_EMULATORS=true
 ```
 
-Sign in with `demo@example.com` / `demo1234`. If you delete the demo account, run step 2 again to bring it back. Demo data disappears when the emulators stop. Google sign-in and push notifications need a real Firebase project.
+Sign in with `demo@example.com` / `demo1234`. If you delete the demo account, run step 2 again to bring it back. Demo data disappears when the emulators stop. Google sign-in needs a real Firebase project.
 
 ### Try the demo on a phone
 
@@ -33,6 +33,8 @@ flutter build apk --profile --dart-define=USE_EMULATORS=true --dart-define=EMULA
 
 Local Firebase sends no email. After creating an account, open `http://192.168.1.20:9090` on the phone for the confirmation link.
 
+The same page has a button that sends the demo account a message. The demo has no server that can wake a phone, so its notifications work only for about 10 seconds after you leave the app.
+
 This makes a separate app called Kinline Demo. Release builds never use the emulators.
 
 ## Connect a Firebase project
@@ -41,8 +43,23 @@ This makes a separate app called Kinline Demo. Release builds never use the emul
 2. Register an Android app with the ID `com.beyondzero.kinline`. For iOS, set your bundle ID in the Runner target in Xcode first.
 3. Run `flutterfire configure`, which writes `lib/firebase_options.dart` and `android/app/google-services.json`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
 4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`. Publish them together with an app update, because they refuse accounts whose email isn't confirmed.
+5. Turn on message notifications. The project must be on the Blaze plan, which needs a card but has a free monthly allowance.
+
+   ```sh
+   cd functions && npm install && cd ..
+   npx firebase-tools@14 deploy --only functions
+   ```
+
+   If your Firestore database is outside the United States, first add its region to the options in `functions/index.js`, for example `region: 'asia-south1'`.
 
 Reports from the app are saved in the `reports` collection in Firestore. Check it in the Firebase console, because nothing announces a new one.
+
+## Notifications
+
+- **App open:** `HomeShell` shows a `MessageBanner` from the live chat list. The chat on screen never announces itself.
+- **App closed or in the background:** `functions/index.js` runs for each new message and pushes to the phones in `users/{id}/devices`. `lib/app/background.dart` receives it without opening the app, and `ChatTray` draws the notification with the sender's avatar, Reply and Mark as read.
+- **Permission:** asked for after the first message someone sends, and kept under Settings > Notifications.
+- **iOS:** not set up yet. It needs an Apple push key and its own notification payload.
 
 ## Build for Google Play
 
@@ -70,7 +87,9 @@ lib/
     auth/       Sign in, sign up, email confirmation, account deletion
     contacts/   Chats and People tabs, adding, blocking and reporting
     chat/       Conversation, composer, message actions
+    notifications/  In-app banner, phone notifications, permission
     profile/    Settings, your profile and other people's
+functions/    The server code that pushes new messages
 tool/         Demo data for the emulators
 ```
 
@@ -93,4 +112,6 @@ Screens reach repositories through `context.session` and `context.auth`, so test
 ```sh
 flutter analyze
 flutter test
+# With the emulators running
+npm test --prefix functions
 ```

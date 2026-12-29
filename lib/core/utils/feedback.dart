@@ -24,14 +24,15 @@ extension FeedbackContext on BuildContext {
       );
   }
 
-  /// Asks before something that can't easily be taken back. [art] fills the
-  /// circle at the top.
+  /// Asks a question, usually before something that can't easily be taken
+  /// back. [art] fills the circle at the top.
   Future<bool> confirm({
     required Widget art,
     required String title,
     required String body,
     required String action,
     String cancel = 'Cancel',
+    bool isCareful = true,
   }) async =>
       await showDialog<bool>(
         context: this,
@@ -41,6 +42,7 @@ extension FeedbackContext on BuildContext {
           body: body,
           action: action,
           cancel: cancel,
+          isCareful: isCareful,
         ),
       ) ??
       false;

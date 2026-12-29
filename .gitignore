@@ -47,3 +47,5 @@ app.*.map.json
 
 # impeccable
 /.impeccable
+# Cloud Functions
+/functions/node_modules/

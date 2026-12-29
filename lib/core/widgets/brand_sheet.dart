@@ -148,6 +148,7 @@ class BrandDialog extends StatelessWidget {
     required this.body,
     required this.action,
     required this.cancel,
+    this.isCareful = true,
   });
 
   /// Fills a circle of [artSize].
@@ -156,6 +157,9 @@ class BrandDialog extends StatelessWidget {
   final String body;
   final String action;
   final String cancel;
+
+  /// Makes [action] red.
+  final bool isCareful;
 
   static const artSize = 76.0;
   static const _ring = 6.0;
@@ -171,10 +175,12 @@ class BrandDialog extends StatelessWidget {
         child: Text(cancel),
       ),
       FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: context.colors.error,
-          foregroundColor: context.colors.onError,
-        ),
+        style: isCareful
+            ? FilledButton.styleFrom(
+                backgroundColor: context.colors.error,
+                foregroundColor: context.colors.onError,
+              )
+            : null,
         onPressed: () => Navigator.of(context).pop(true),
         child: Text(action),
       ),
@@ -354,6 +360,7 @@ class BandLeaves extends StatelessWidget {
       tween: Tween(begin: 0.0, end: 1.0),
       duration: Motion.of(context, const Duration(milliseconds: 1000)),
       builder: (_, progress, _) => Column(
+        mainAxisSize: MainAxisSize.min,
         spacing: 5,
         children: [
           for (final (index, (color, shape)) in const [

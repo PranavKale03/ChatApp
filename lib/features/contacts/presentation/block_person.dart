@@ -40,6 +40,7 @@ Future<void> applyBlock(
     return;
   }
   if (!context.mounted) return;
+  context.session.notifications.forget(person.id).ignore();
   context.showMessage(
     message,
     tone: Tone.success,
