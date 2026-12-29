@@ -3,7 +3,7 @@ import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/theme/theme_preference.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
-import 'package:kinline/core/widgets/floating_nav_bar.dart';
+import 'package:kinline/core/widgets/glass_tab_bar.dart';
 import 'package:kinline/features/auth/data/auth_repository.dart';
 import 'package:kinline/features/auth/presentation/sign_in_screen.dart';
 import 'package:kinline/features/chat/data/message.dart';
@@ -11,6 +11,7 @@ import 'package:kinline/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
 import 'package:kinline/features/contacts/presentation/widgets/chat_tile.dart';
+import 'package:kinline/features/contacts/presentation/widgets/person_tile.dart';
 import 'package:kinline/features/profile/presentation/widgets/theme_switch.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,7 @@ void main() {
           theme: theme ?? AppTheme.light,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+                .copyWith(textScaler: _AndroidTextScaler(textScale)),
             child: child!,
           ),
           home: child,
@@ -137,23 +138,17 @@ void main() {
         tester,
         Scaffold(
           body: const Center(child: ThemeSwitch()),
-          bottomNavigationBar: FloatingNavBar(
+          bottomNavigationBar: GlassTabBar(
             selected: 0,
             onSelected: (_) {},
-            destinations: const [
-              FloatingNavDestination(
+            tabs: const [
+              GlassTab(
                 icon: LucideIcons.messagesSquare,
                 label: 'Chats',
                 badge: 120,
               ),
-              FloatingNavDestination(
-                icon: LucideIcons.usersRound,
-                label: 'People',
-              ),
-              FloatingNavDestination(
-                icon: LucideIcons.settings,
-                label: 'Settings',
-              ),
+              GlassTab(icon: LucideIcons.usersRound, label: 'People'),
+              GlassTab(icon: LucideIcons.settings, label: 'Settings'),
             ],
             action: const SizedBox(),
           ),
@@ -163,8 +158,39 @@ void main() {
       );
       expect(find.text('Dark'), findsOneWidget);
       expect(find.text('Settings'), findsOneWidget);
+
+      await show(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 120,
+                height: PersonTile.heightOf(context),
+                child: PersonTile(person: peer, onTap: () {}),
+              ),
+            ),
+          ),
+        ),
+        textScale: 2,
+        theme: theme,
+      );
+      expect(find.text(peer.name), findsOneWidget);
     });
   }
+}
+
+/// Like Android 14, enlarges small text more than text that is already large.
+class _AndroidTextScaler extends TextScaler {
+  const _AndroidTextScaler(this.textScaleFactor);
+
+  @override
+  final double textScaleFactor;
+
+  @override
+  double scale(double fontSize) =>
+      fontSize + (textScaleFactor - 1) * fontSize.clamp(0, 14);
 }
 
 class _Auth extends Fake implements AuthRepository {

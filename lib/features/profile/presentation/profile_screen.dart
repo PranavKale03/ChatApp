@@ -1,4 +1,5 @@
 import 'package:kinline/app/session.dart';
+import 'package:kinline/core/avatar/avatar_design.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/feedback.dart';
@@ -7,6 +8,7 @@ import 'package:kinline/core/widgets/busy_button.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/core/widgets/photo_source_sheet.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/profile/presentation/avatar_picker_sheet.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,14 +56,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.showMessage(result);
   }
 
-  Future<void> _changePhoto() async {
-    final photos = await pickPhotos(context);
-    if (photos.isEmpty || !mounted) return;
+  Future<void> _changePicture(UserProfile profile) async {
+    final choice = await showAvatarPicker(
+      context,
+      current:
+          AvatarDesign.tryParse(profile.imageUrl) ??
+          AvatarDesign.forId(profile.id),
+    );
+    if (choice == null || !mounted) return;
+    final repository = context.session.profile;
+    final Future<void> Function() save;
+    switch (choice) {
+      case DesignChoice(:final design):
+        save = () => repository.chooseAvatar(design);
+      case PhotoChoice():
+        final photos = await pickPhotos(context);
+        if (photos.isEmpty || !mounted) return;
+        save = () => repository.updatePhoto(photos.first);
+    }
     setState(() => _isUploading = true);
     try {
-      await context.session.profile.updatePhoto(photos.first);
+      await save();
     } catch (_) {
-      if (mounted) context.showMessage("Your photo wasn't updated. Try again.");
+      if (mounted) {
+        context.showMessage("Your picture wasn't updated. Try again.");
+      }
     }
     if (mounted) setState(() => _isUploading = false);
   }
@@ -78,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
                 Space.xl,
-                Space.sm,
+                Space.xl,
                 Space.xl,
                 Space.xxxl,
               ),
@@ -86,11 +105,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Center(
                   child: StreamBuilder<UserProfile?>(
                     stream: _profile,
-                    builder: (context, snapshot) => _EditablePhoto(
-                      profile: snapshot.data ?? widget.profile,
-                      isUploading: _isUploading,
-                      onEdit: _changePhoto,
-                    ),
+                    builder: (context, snapshot) {
+                      final profile = snapshot.data ?? widget.profile;
+                      return _EditablePhoto(
+                        profile: profile,
+                        isUploading: _isUploading,
+                        onEdit: () => _changePicture(profile),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: Space.lg),
@@ -157,7 +179,7 @@ class _EditablePhoto extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: IconButton.filledTonal(
-              tooltip: 'Change photo',
+              tooltip: 'Change your avatar',
               style: IconButton.styleFrom(
                 minimumSize: const Size.square(48),
                 side: BorderSide(color: context.colors.surface, width: 3),
@@ -168,7 +190,7 @@ class _EditablePhoto extends StatelessWidget {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(LucideIcons.camera, size: 22),
+                  : const Icon(LucideIcons.pencil, size: 20),
             ),
           ),
         ],

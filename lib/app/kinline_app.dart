@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:kinline/app/home_shell.dart';
 import 'package:kinline/app/session.dart';
+import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/theme/theme_preference.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
@@ -81,7 +82,14 @@ class _KinlineAppState extends State<KinlineApp> with WidgetsBindingObserver {
                 child: child!,
               ),
               home: isLoading
-                  ? const Scaffold(body: Center(child: AppLogo(size: 72)))
+                  ? Builder(
+                      builder: (context) => Scaffold(
+                        backgroundColor: context.chatColors.band,
+                        body: const Center(
+                          child: AppLogo(size: 72, onPlum: true),
+                        ),
+                      ),
+                    )
                   : session == null
                   ? const SignInScreen()
                   : const HomeShell(),

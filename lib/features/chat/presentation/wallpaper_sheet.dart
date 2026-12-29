@@ -3,7 +3,7 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _names = ['Mist', 'Sage', 'Lilac', 'Peach', 'Rose', 'Sea'];
+const _names = ['Plain', 'Sage', 'Mist', 'Peach', 'Rose', 'Sea'];
 
 /// Applies a background the moment it is tapped. Opened over a chat, the chat
 /// stays undimmed as the preview.

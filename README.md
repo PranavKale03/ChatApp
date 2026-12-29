@@ -33,7 +33,7 @@ Sign in with `demo@example.com` / `demo1234`. Demo data disappears when the emul
 ```
 lib/
   app/        Startup, Firebase setup, session, the three home tabs
-  core/       Theme tokens, shared widgets, utilities
+  core/       Theme tokens, avatars, shared widgets, utilities
   features/
     auth/       Sign in, sign up, password reset
     contacts/   Chats and People tabs, adding people
@@ -51,8 +51,9 @@ Screens reach repositories through `context.session` and `context.auth`, so test
 
 ## Image sources
 
-- `assets/brand/logo.svg` is the original artwork. The launcher icons and iOS launch images are rendered from it.
+- `assets/brand/logo.svg` is the original artwork. The Android launcher icons and launch screen are rendered from it. The iOS icons and launch images still show the previous colours.
 - `assets/images/google.png` is Google's sign-in mark, carried over from the first version of this app.
+- The avatars are drawn in code, in `lib/core/avatar/avatar_art.dart`. There are no image files behind them.
 - Icons come from [Lucide](https://lucide.dev). The typeface is [Figtree](assets/fonts/OFL.txt).
 
 ## Check your changes

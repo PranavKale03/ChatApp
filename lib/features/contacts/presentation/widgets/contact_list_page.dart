@@ -1,5 +1,6 @@
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
+import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/core/widgets/search_field.dart';
 import 'package:kinline/core/widgets/settle_in.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
@@ -11,16 +12,23 @@ import 'package:material_ui/material_ui.dart';
 class ContactListPage extends StatefulWidget {
   const ContactListPage({
     super.key,
-    required this.header,
+    required this.title,
     required this.searchHint,
     required this.controller,
     required this.onRetry,
     required this.find,
     required this.itemBuilder,
     required this.empty,
+    this.leading,
+    this.top,
+    this.tileHeight,
   });
 
-  final Widget header;
+  final String title;
+  final Widget? leading;
+
+  /// Sits above the rows, inside the sheet.
+  final Widget? top;
   final String searchHint;
   final ChatListController controller;
   final VoidCallback onRetry;
@@ -29,6 +37,9 @@ class ContactListPage extends StatefulWidget {
   final List<ChatThread> Function(String query) find;
   final Widget Function(ChatThread thread) itemBuilder;
   final Widget empty;
+
+  /// When set, items form a wall of tiles this tall instead of rows.
+  final double? tileHeight;
 
   @override
   State<ContactListPage> createState() => _ContactListPageState();
@@ -46,38 +57,23 @@ class _ContactListPageState extends State<ContactListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: Column(
-            children: [
-              widget.header,
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.lg,
-                  Space.sm,
-                  Space.lg,
-                  Space.md,
-                ),
-                child: SearchField(
-                  controller: _search,
-                  hint: widget.searchHint,
-                ),
+    return HomePage(
+      title: widget.title,
+      leading: widget.leading,
+      search: SearchField(controller: _search, hint: widget.searchHint),
+      child: Column(
+        children: [
+          ?widget.top,
+          Expanded(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([widget.controller, _search]),
+              builder: (context, _) => AnimatedSwitcher(
+                duration: Motion.of(context, Motion.standard),
+                child: _buildList(context),
               ),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([widget.controller, _search]),
-                  builder: (context, _) => AnimatedSwitcher(
-                    duration: Motion.of(context, Motion.standard),
-                    child: _buildList(context),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -126,19 +122,37 @@ class _ContactListPageState extends State<ContactListPage> {
     // Only the first load settles in, not every search or scroll.
     _sinceFirstRows.start();
     final isFirstLoad = _sinceFirstRows.elapsed < Motion.standard;
+    Widget item(BuildContext context, int index) => KeyedSubtree(
+      key: ValueKey(rows[index].peer.id),
+      child: SettleIn(
+        index: index,
+        animates: isFirstLoad,
+        child: widget.itemBuilder(rows[index]),
+      ),
+    );
+    if (widget.tileHeight case final tileHeight?) {
+      return GridView.builder(
+        key: const ValueKey('wall'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: clearance.copyWith(
+          left: Space.md,
+          top: Space.lg,
+          right: Space.md,
+        ),
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 140,
+          mainAxisExtent: tileHeight,
+        ),
+        itemCount: rows.length,
+        itemBuilder: item,
+      );
+    }
     return ListView.builder(
       key: const ValueKey('rows'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: clearance,
+      padding: clearance.copyWith(top: widget.top == null ? Space.sm : 0),
       itemCount: rows.length,
-      itemBuilder: (context, index) => KeyedSubtree(
-        key: ValueKey(rows[index].peer.id),
-        child: SettleIn(
-          index: index,
-          animates: isFirstLoad,
-          child: widget.itemBuilder(rows[index]),
-        ),
-      ),
+      itemBuilder: item,
     );
   }
 }

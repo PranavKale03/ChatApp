@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:kinline/core/avatar/avatar_design.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 
 /// Reads and writes the signed-in user's own profile.
@@ -50,6 +51,9 @@ class ProfileRepository {
 
   Future<void> updateDetails({required String name, required String about}) =>
       _doc.update({'name': name, 'about': about});
+
+  Future<void> chooseAvatar(AvatarDesign design) =>
+      _doc.update({'image': design.stored});
 
   Future<void> updatePhoto(File file) async {
     final extension = file.path.split('.').last.toLowerCase();

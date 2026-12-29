@@ -16,7 +16,7 @@ Private one-to-one messaging. You add someone by the email they registered with 
 Contacts are added deliberately by email. No phone number is needed and no address book is uploaded.
 
 ## Capabilities and Constraints
-- Works today: email/password and Google sign-in, password reset, add contact by email, one-to-one text and image messages, edit, delete, copy, save image, read receipts, online and last-seen status, emoji, chat background, profile editing, light/dark/automatic theme.
+- Works today: email/password and Google sign-in, password reset, add contact by email, one-to-one text and image messages, edit, delete, copy, save image, read receipts, online and last-seen status, emoji, chat background, profile editing, geometric avatars, light/dark/automatic theme.
 - Not built: group chats, team workspaces or channels, calls, end-to-end encryption, Apple sign-in. Never imply these in the UI or copy.
 - Flutter, Android and iOS only. Firebase Auth, Firestore, Storage and Messaging.
 - Existing Firestore field names stay compatible. Conversation IDs are the two user IDs in alphabetical order.
@@ -27,7 +27,10 @@ Contacts are added deliberately by email. No phone number is needed and no addre
 - Name: Kinline (replaces "We Chat"). Chosen on the user's delegation; no trademark clearance done.
 - Typeface: Figtree, required by the user.
 - Icons: Lucide, required by the user.
-- Shape: fully rounded throughout, with a floating bottom bar. Both required by the user.
+- Colour: playful and Slack-like. Plum bands with coral, sun, mint and lilac. The light page is pure white and the dark theme uses neutral blacks; neither is tinted with the brand colour. Required by the user.
+- Shape: fully rounded throughout, with an iPhone-style frosted tab bar, on Android too. Both required by the user.
+- Avatars: people choose from ready-made geometric designs, or use a photo. No drawn humans and no bare initials. Required by the user.
+- Android comes first; iOS follows when the user asks.
 - The name must feel professional while suiting personal use.
 
 ## Evidence on Hand

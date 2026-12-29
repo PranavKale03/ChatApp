@@ -1,52 +1,42 @@
 ---
 name: Kinline
-description: The familiar messenger, made quiet. Soft blue, low glare, fully rounded.
+description: The familiar messenger with a workspace's energy. Plum bands, bright tiles, geometric faces, fully rounded.
 colors:
-  muted-blue: "#4A6CB0"
-  on-muted-blue: "#FFFFFF"
-  blue-wash: "#DDE7FA"
-  on-blue-wash: "#27426F"
-  soft-half: "#8FAEE3"
-  paper: "#FBFCFE"
-  lifted-white: "#FFFFFF"
-  field: "#F5F7FB"
-  recess: "#EFF3F9"
-  track: "#E9EEF6"
-  ink: "#202B3E"
-  quiet-ink: "#59667C"
-  hairline: "#DCE3EE"
-  alert: "#A8464A"
-  alert-wash: "#F8E2E2"
-  on-alert-wash: "#6E2A2E"
-  toast: "#2C3850"
-  on-toast: "#F2F5FA"
-  bubble-mine: "#D9E5FB"
-  on-bubble-mine: "#22365A"
-  bubble-theirs: "#FFFFFF"
-  on-bubble-theirs: "#202B3E"
-  online: "#4F9B7C"
-  dark-muted-blue: "#A6BEEC"
-  dark-on-muted-blue: "#182A4A"
-  dark-blue-wash: "#30456C"
-  dark-on-blue-wash: "#DDE7FA"
-  dark-soft-half: "#6483BD"
-  dark-paper: "#141A24"
-  dark-field: "#19202C"
-  dark-recess: "#1E2633"
-  dark-lifted: "#253040"
-  dark-ink: "#E3E9F2"
-  dark-quiet-ink: "#A3AFC2"
-  dark-hairline: "#2D3849"
-  dark-alert: "#E9A6A6"
-  dark-alert-wash: "#57292C"
-  dark-on-alert-wash: "#F8DCDC"
-  dark-toast: "#DFE6F1"
-  dark-on-toast: "#202B3E"
-  dark-bubble-mine: "#30456C"
-  dark-on-bubble-mine: "#E4ECFB"
-  dark-bubble-theirs: "#253040"
-  dark-on-bubble-theirs: "#E3E9F2"
-  dark-online: "#7CC5A6"
+  band-plum: "#321B47"
+  on-band: "#FFFFFF"
+  logo-coral: "#F47C6E"
+  logo-sun: "#F7BC45"
+  violet: "#6C47A6"
+  on-violet: "#FFFFFF"
+  violet-wash: "#E9E9EC"
+  on-violet-wash: "#5B3A94"
+  unread: "#C4453B"
+  on-unread: "#FFFFFF"
+  coral-fill: "#FFCDC4"
+  coral-ink: "#8F372E"
+  sun-fill: "#FFDF9C"
+  sun-ink: "#74500A"
+  mint-fill: "#B9E6D2"
+  mint-ink: "#1B6146"
+  lilac-fill: "#D9CAF8"
+  lilac-ink: "#563A8C"
+  online: "#2FA57C"
+  sheet: "#FFFFFF"
+  field: "#F7F7F8"
+  recess: "#F0F0F2"
+  track: "#E9E9EC"
+  ink: "#1C1C1E"
+  quiet-ink: "#5F5F66"
+  hairline: "#E2E2E5"
+  error: "#B3404A"
+  error-wash: "#FBE1E1"
+  on-error-wash: "#71242C"
+  toast: "#2A2A2C"
+  on-toast: "#F7F7F8"
+  bubble-mine: "#D3C0F5"
+  on-bubble-mine: "#33204F"
+  bubble-theirs: "#F0F0F2"
+  on-bubble-theirs: "#1C1C1E"
 typography:
   headlineLarge: { fontFamily: "Figtree", fontSize: "30px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.6px" }
   headlineMedium: { fontFamily: "Figtree", fontSize: "26px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.5px" }
@@ -73,246 +63,137 @@ spacing:
   xxl: "32px"
   xxxl: "48px"
 components:
-  button-primary:
-    backgroundColor: "{colors.muted-blue}"
-    textColor: "{colors.on-muted-blue}"
-    typography: "{typography.labelLarge}"
-    rounded: "{rounded.control}"
-    height: "56px"
-  button-outlined:
-    textColor: "{colors.ink}"
-    typography: "{typography.labelLarge}"
-    rounded: "{rounded.control}"
-    height: "56px"
-  button-text:
-    textColor: "{colors.muted-blue}"
-    typography: "{typography.labelLarge}"
-    rounded: "{rounded.control}"
-    height: "48px"
-  field:
-    backgroundColor: "{colors.field}"
-    textColor: "{colors.ink}"
-    typography: "{typography.bodyLarge}"
-    rounded: "{rounded.control}"
-    padding: "16px 24px"
-  settings-card:
-    backgroundColor: "{colors.field}"
-    rounded: "{rounded.card}"
-  bubble-mine:
-    backgroundColor: "{colors.bubble-mine}"
-    textColor: "{colors.on-bubble-mine}"
-    typography: "{typography.bodyLarge}"
-    rounded: "{rounded.bubble}"
-    padding: "10px 16px"
-  bubble-theirs:
-    backgroundColor: "{colors.bubble-theirs}"
-    textColor: "{colors.on-bubble-theirs}"
-    typography: "{typography.bodyLarge}"
-    rounded: "{rounded.bubble}"
-    padding: "10px 16px"
-  floating-nav:
-    backgroundColor: "{colors.lifted-white}"
-    height: "68px"
-  new-chat-button:
-    backgroundColor: "{colors.muted-blue}"
-    textColor: "{colors.on-muted-blue}"
-    size: "68px"
-  theme-switch:
-    backgroundColor: "{colors.track}"
-    padding: "4px"
-  theme-switch-selected:
-    backgroundColor: "{colors.muted-blue}"
-    textColor: "{colors.on-muted-blue}"
-    typography: "{typography.labelMedium}"
-    height: "48px"
+  button-primary: { backgroundColor: "{colors.violet}", textColor: "{colors.on-violet}", typography: "{typography.labelLarge}", rounded: "{rounded.control}", height: "56px" }
+  button-outlined: { textColor: "{colors.ink}", typography: "{typography.labelLarge}", rounded: "{rounded.control}", height: "56px" }
+  button-text: { textColor: "{colors.violet}", typography: "{typography.labelLarge}", rounded: "{rounded.control}", height: "48px" }
+  new-chat-button: { backgroundColor: "{colors.violet}", textColor: "{colors.on-violet}", size: "64px" }
+  field: { backgroundColor: "{colors.field}", textColor: "{colors.ink}", typography: "{typography.bodyLarge}", rounded: "{rounded.control}", padding: "16px 24px" }
+  filter-tile: { backgroundColor: "{colors.lilac-fill}", textColor: "{colors.lilac-ink}", typography: "{typography.labelMedium}", rounded: "{rounded.bubble}", padding: "12px" }
+  settings-card: { backgroundColor: "{colors.field}", rounded: "{rounded.card}" }
+  bubble-mine: { backgroundColor: "{colors.bubble-mine}", textColor: "{colors.on-bubble-mine}", typography: "{typography.bodyLarge}", rounded: "{rounded.bubble}", padding: "10px 16px" }
+  bubble-theirs: { backgroundColor: "{colors.bubble-theirs}", textColor: "{colors.on-bubble-theirs}", typography: "{typography.bodyLarge}", rounded: "{rounded.bubble}", padding: "10px 16px" }
+  tab-bar: { backgroundColor: "{colors.sheet}", textColor: "{colors.quiet-ink}", typography: "{typography.labelSmall}", height: "64px" }
+  tab-bar-selected: { backgroundColor: "{colors.violet-wash}", textColor: "{colors.on-violet-wash}" }
 ---
 
 # Design System: Kinline
 
 ## Overview
 
-**Creative North Star: "The Quiet Messenger"**
+**Creative North Star: "The Playful Workspace"**
 
-Kinline is the messenger people already know how to use, with the volume turned down. Blue-tinted near-white or charcoal-navy grounds, one muted blue, and rounded shapes leave people's words and faces as the most noticeable things on screen.
-
-Layout stays conventional: a list by recency, bubbles left and right, a composer at the bottom. Character comes from softness, a consistent tint for each person, and a few small movements. It refuses saturated brand green and slabs of blue.
+Kinline keeps the messenger layout people already know and gives it a workspace's energy: a deep plum band across the top, a rounded sheet of content below, bright counting tiles and a wall of geometric faces. It refuses pale, corporate chat and stock human avatars. Colour is concentrated. The band, tiles and avatars are vivid; the rows, bubbles and forms between them stay calm so names and words read first.
 
 **Key Characteristics:**
-- One muted blue marks actions, selection, unread and read.
-- Every person without a photo has a pastel tint that follows them everywhere.
-- Pills, circles and generously rounded cards; no square corners on controls.
-- Figtree for all text, Lucide for all icons.
-- Light and dark are designed as a pair, with Light, Dark and Auto in Settings.
-- Motion is brief, and explains where something came from.
+- Plum behind every title, in light and dark.
+- Coral, sun, mint and lilac used as pale fill with deep ink of the same hue.
+- 80 avatars drawn in code: 16 patterns in 5 colour sets.
+- Pills, circles and large radii; Figtree for all text, Lucide for all icons.
+- A frosted tab bar with a highlight that slides or is dragged.
 
-**Where it lives.** Values: `lib/core/theme/app_colors.dart` and `lib/core/theme/app_theme.dart`. Shared parts: `lib/core/widgets/`. In widgets use `context.colors`, `context.text` and `context.chatColors`, plus `Space`, `Corner` and `Motion`. Sizes here are Flutter logical pixels.
+**Platform.** Android comes first and is where the design is checked. iOS app icons and launch images still carry the old colours; do not take brand colour from them.
+
+**Where it lives.** Tokens: `lib/core/theme/`. Avatars: `lib/core/avatar/`. Shared parts: `lib/core/widgets/`. In widgets use `context.colors`, `context.text`, `context.chatColors`, `Space`, `Corner` and `Motion`. Sizes here are Flutter logical pixels.
 
 ## Colors
 
-Cool, low-glare neutrals with a single muted blue; pastels belong to people and chat backgrounds. Names below map to the code role in brackets. Every light token used in the UI has a `dark-` partner.
+Plum and violet carry the brand; four playful tints sort things; neutrals are pure white, black and untinted greys. Frontmatter holds the light set. Values below are light / dark, with the code role in brackets.
 
 ### Primary
-- **Muted Blue** (#4A6CB0 light, #A6BEEC dark; `primary`): filled buttons, New chat, unread badge and time, read ticks, focused field border, selected theme.
-- **Blue Wash** (#DDE7FA light, #30456C dark; `primaryContainer`): the selected tab's indicator.
-- **Soft Half** (#8FAEE3 light, #6483BD dark): the lower half of the logo only.
+- **Band** (#321B47 / #1C1C1E; `chatColors.band`): home header, app bars, sign-in header, loading screen. Deep plum in light, neutral near-black in dark. Text on it is `onBand` (#FFFFFF), at 78% for supporting text. The launch screen matches it, following the phone's own light or dark setting.
+- **Violet** (#6C47A6 / #CBB0F2; `primary`): filled buttons, New chat, focus borders, unread time, read ticks, chosen avatar, wallpaper and theme.
+- **Violet Wash** (#E9E9EC / #3A3A3D; `primaryContainer`): the tab bar's highlight. Neutral grey in both themes; the label on it is violet in light, white in dark.
+
+### Secondary
+Tints are `(fill, ink)` pairs on `chatColors`:
+- **Lilac** (#D9CAF8, #563A8C / #453563, #DACBF9): All chats, Theme.
+- **Coral** (#FFCDC4, #8F372E / #5A302C, #FFC4BB): Unread, Sign out icon.
+- **Mint** (#B9E6D2, #1B6146 / #20493A, #ACE5CB): Online.
+- **Sun** (#FFDF9C, #74500A / #4F3C14, #FBD98C): Chat background.
+
+### Tertiary
+- **Unread** (#C4453B / #FF9C8E; `tertiary`): count badges only. Deeper than the coral tint in light so white digits stay readable.
+- **Online** (#2FA57C / #6BD0A8; `chatColors.online`): the presence dot only.
+- **Logo Coral** (#F47C6E) and **Logo Sun** (#F7BC45): the mark's two halves, the same in both themes. Its line is plum on light, white on plum or dark.
 
 ### Neutral
-- **Paper** (#FBFCFE light, #141A24 dark; `surface`): pages, app bars, sheets, dialogs, composer.
-- **Field** (#F5F7FB light, #19202C dark; `surfaceContainerLow`): form fields, search, Settings cards.
-- **Recess** (#EFF3F9 light, #1E2633 dark; `surfaceContainer`): composer field, loading shapes, photo placeholder.
-- **Track** (#E9EEF6 light, #253040 dark; `surfaceContainerHigh`): theme switch track.
-- **Lifted White** (#FFFFFF, `surfaceContainerLowest`) in light and **Dark Lifted** (#253040, `surfaceContainerHigh`) in dark: the floating bar.
-- **Ink** (#202B3E light, #E3E9F2 dark; `onSurface`) and **Quiet Ink** (#59667C light, #A3AFC2 dark; `onSurfaceVariant`): primary and supporting text.
-- **Hairline** (#DCE3EE light, #2D3849 dark; `outlineVariant`): 1px borders on fields, cards and the floating bar.
-
-### Status
-- **Alert** (#A8464A light, #E9A6A6 dark; `error`): destructive actions and field errors. Form-level errors sit on Alert Wash.
-- **Online** (#4F9B7C light, #7CC5A6 dark; `chatColors.online`): the presence dot. The conversation header and profile also say it in words.
-
-### Chat
-- **Mine** (#D9E5FB light, #30456C dark) and **Theirs** (#FFFFFF light, #253040 dark): bubble fills, each with its own ink.
-- **Person tints**, fill / ink, chosen from the user ID by `chatColors.avatarFor(id)`:
-
-| | Light | Dark |
-|---|---|---|
-| Blue | #DDE7FA / #3A5891 | #2C3D5E / #BCD0F5 |
-| Green | #DCEFE6 / #2F6B53 | #274539 / #ADDCC7 |
-| Violet | #E9E3F7 / #61509A | #3B3456 / #D2C6F3 |
-| Peach | #FBE6DC / #8F4F33 | #4E352A / #F2C6B0 |
-| Rose | #F8E1E8 / #914560 | #4B2F39 / #F0BFCE |
-| Teal | #D9EEF2 / #27687A | #24424A / #AEDAE4 |
-
-- **Chat backgrounds**, chosen by the person and saved by position, so keep the order. Mist is the default:
-
-| | Mist | Sage | Lilac | Peach | Rose | Sea |
-|---|---|---|---|---|---|---|
-| Light | #F0F4FA | #EAF4EF | #F1EDF9 | #FBF0EA | #FAEDF1 | #E8F3F5 |
-| Dark | #10151E | #111A17 | #17141F | #1C1613 | #1C1418 | #10191C |
+- **Sheet** (#FFFFFF / #0B0B0C; `surface`): pages and composer. In dark, bottom sheets, dialogs and menus use Recess (#1C1C1E) so they stand off the black.
+- **Field** (#F7F7F8 / #161617; `surfaceContainerLow`): form fields and Settings cards.
+- **Recess** (#F0F0F2 / #1C1C1E; `surfaceContainer`): composer field, loading shapes, photo placeholder.
+- **Track** (#E9E9EC / #262628; `surfaceContainerHigh`): theme switch.
+- **Ink** (#1C1C1E / #F2F2F3; `onSurface`) and **Quiet Ink** (#5F5F66 / #A9A9AE; `onSurfaceVariant`): main and supporting text.
+- **Hairline** (#E2E2E5 / #2C2C2F; `outlineVariant`): 1px borders on fields, cards, bottom sheets and outlined buttons.
+- **Error** (#B3404A / #F0A5A5; `error`): field errors, Delete, Sign out label. Form errors use `errorContainer` (#FBE1E1 / #57292C).
+- **Bubbles**: mine #D3C0F5 / #4B3470, theirs #F0F0F2 / #262628.
+- **Chat backgrounds**, Plain (default), Sage, Mist, Peach, Rose, Sea: #FFFFFF, #DCEAE2, #DDE6F0, #F3E2D8, #F1DDE3, #D8E8EB / #0B0B0C, #0C1310, #0C1016, #15100D, #150E11, #0B1214.
+- **Neutral rule:** the light page is pure white and the dark page near-black. Backgrounds and greys are never tinted with the primary colour; only the light header is plum. Lilac appears only on actions, selection, tiles and the person's own messages.
 
 ### Named Rules
-**The One Blue Rule.** Muted Blue is the only accent. If something is blue, it can be acted on, is selected, or reports unread or read.
+**The Matched Ink Rule.** Text and icons on a playful fill use that tint's own ink, never plain grey or black.
 
-**The Same Person, Same Tint Rule.** Never pick an avatar colour by hand or by list position. Use `PersonAvatar`.
-
-**The Pair Rule.** A new colour is added to the light and dark sets together. Body text keeps at least 4.5:1 on its ground, including all six chat backgrounds.
+**The Presence Green Rule.** A small green dot at an avatar's edge means online and nothing else. The Orbit avatar never has green on its rim: the small dot riding its ring would read as the online dot, so the sun set swaps its colours.
 
 ## Typography
 
-**Font:** Figtree, bundled as a variable font (`assets/fonts/Figtree.ttf`). One family, with hierarchy from size and weight.
+**Font:** Figtree, bundled as a variable font, for everything.
 
 ### Hierarchy
-- **headlineLarge** (700, 30px, 1.2): sign-in, sign-up and reset titles.
-- **headlineMedium** (700, 26px, 1.2): tab titles, the wordmark, a contact's name on their profile.
-- **titleLarge** (600, 20px, 1.3): app bars, sheet titles, dialogs, empty states.
-- **titleMedium** (600, 17px, 1.3): names in rows, Settings rows, avatar initials (sized to 36% of the avatar).
-- **titleSmall** (600, 15px, 1.35): the composer's editing and sending strip.
-- **bodyLarge** (400, 16px, 1.4): messages, fields, explanations.
-- **bodyMedium** (400, 15px, 1.4): message previews, secondary lines, snackbars.
-- **bodySmall** (400, 13px, 1.35): list times, last seen, fact labels.
-- **labelLarge** (600, 16px, 1.2): buttons.
-- **labelMedium** (600, 13px, 1.2): theme options, day labels, background names.
-- **labelSmall** (500, 12px, 1.2): message times, tab labels, badges.
+- **headlineLarge** (700, 30px): auth titles. **headlineMedium** (700, 26px): home tab titles, a contact's name on their profile.
+- **titleLarge** (600, 20px): app bars, sheets, empty states; 700 for tile counts. **titleMedium** (600, 17px): names in rows, Settings labels. **titleSmall** (600, 15px): editing and upload status.
+- **bodyLarge** (400, 16px): messages, fields, supporting copy. **bodyMedium** (400, 15px): previews, 500 when unread. **bodySmall** (400, 13px): row times, last seen.
+- **labelLarge** (600, 16px): buttons; 14px on the People wall. **labelMedium** (600, 13px): tiles, theme options, day labels. **labelSmall** (500, 12px): tab labels, 700 when selected; message times.
 
 ### Named Rules
-**The Unread Weight Rule.** An unread row gains weight and colour: preview to 500 in Ink, time to 600 in Muted Blue. The name does not change.
+**The Own Size Rule.** Android enlarges small text proportionally more than large text. Size a container from its text's own font size, `scale(fontSize) * factor`, as `PersonTile.heightOf` does. Never pass a larger number, such as the container's height, to `TextScaler.scale`.
 
-**The Text Grows Rule.** Layouts follow the phone's text size. Only the row time and theme options are capped, at 1.3x, because they share one line; avatar initials do not scale.
+**The Shared Row Rule.** Text grows freely by default. Only text sharing a tight row (tab labels, filter tiles, theme options, row times) is capped, at 1.3x.
 
 ## Layout
 
-One centred column on every device; phones and tablets share the same layout. Width caps: 640 for lists, Settings, profiles and sheets; 760 for conversations; 420 for sign-in forms; 440 for the floating bar with its New chat button; 320 for empty states.
-
-- Spacing uses `Space` (4, 8, 12, 16, 24, 32, 48). Page titles and forms sit 24 from the edge; search, cards and the floating bar sit 16.
-- List rows: 52px avatar, 14px gap, 12px vertical padding, no dividers.
-- Bubbles take up to 80% of the column. Messages from one person less than five minutes apart sit 3px apart; groups sit 12px apart.
-- Home content runs behind the floating bar. Pad the end of a scrolling list with `MediaQuery.paddingOf(context).bottom` so the last row clears it.
-- Touch targets are at least 48px.
+Home tabs use `HomePage`: a plum band (title, optional search) over a sheet with rounded top corners. Pushed screens use a plum app bar with a straight lower edge (64px tall in chats). Sign-in reverses the sheet: a plum header with rounded lower corners, holding the logo and five avatars. Page gutters are 16px on home tabs and 24px on forms, profiles and sheets; bubbles sit 12px from the edge. Content stops at 640px, chats at 760px, auth forms at 420px and the tab bar at 440px. Lists reserve room so the floating bar never covers the last row.
 
 ## Elevation & Depth
 
-Depth is tonal. Cards, fields and bubbles have no shadow; fill and a hairline separate them. App bars do not tint or lift on scroll.
-
-**Shadow Vocabulary**
-- **Floating** (Material elevation 6): the bottom bar (shadow at 40%, plus a hairline) and the New chat button.
-- **Sheet over chat** (Material elevation 12): the background picker, which leaves the chat undimmed as a live preview.
-
-### Named Rules
-**The Only Floating Thing Rule.** On home, only the bottom bar and its New chat button cast a shadow. In both themes the bar is lighter than the page.
+Mostly flat: the band, sheet and tonal fills do the layering. Only floating things cast shadows.
+- **Glass bar:** `0 8px 24px` black at 16% (60% in dark), 22 sigma blur, 74% fill, and a white rim at 90% (14% in dark). A fade to the sheet colour keeps scraps of text from showing around it.
+- **New chat:** Material elevation 6, 2 when pressed. **Chat background sheet:** elevation 12, because it opens over an undimmed chat.
 
 ## Shapes
 
-Everything is rounded, scaled to size: circles for avatars, New chat and Send; stadium shapes for the bar, badge and theme switch; 28px for fields, buttons and cards; 22px for bubbles and menus; 36px for the top of sheets. Bubbles keep four equal corners and have no tail; side and colour identify the sender.
-
-- `Corner.control` is half the 56px height of a field or button, so one line is a full pill and a multi-line field keeps the same corner.
-- The composer field is 24px, half its 48px height.
-- Row press highlights are 38px, half the row's 76px height.
-
-**The mark** is a K: one upright line with two halves opening from it, two people meeting on one line. The line and upper half are Muted Blue, the lower half Soft Half. The shape is drawn in three places that must change together: `assets/brand/logo.svg`, `lib/core/widgets/app_logo.dart`, and the Android launch drawables in `android/app/src/main/res/`. The app icons and iOS launch images are exported rasters of it.
-
-**Icons** are Lucide only, at default stroke: 24px by default, 22px in the bar and Settings rows, 18px in the theme switch, 15px for message status. Back is an arrow on Android and a chevron on iOS.
+Fully rounded. Buttons, fields and toasts use 28px, half their height, so one line makes a pill. Cards and the home sheet use 28px, bubbles, filter tiles and menus 22px, bottom sheets 36px. Tab bar, badges and theme switch are stadiums; avatars and icon buttons are circles.
 
 ## Components
 
 ### Buttons
-Full pills, calm and large.
-- **Primary** (`FilledButton`, `BusyButton`): Muted Blue, 56px tall. `BusyButton` is full width, swaps its label for a spinner and disables itself while working.
-- **Outlined:** hairline border, Ink label. Used for Google sign-in.
-- **Text:** 48px tall. Alert colour when destructive.
-- **Send:** 48px circle. Rests at 88% scale and disabled until there is text; the arrow becomes a check while editing.
+One filled 56px button per form (`BusyButton` swaps its label for a spinner), 56px outlined for Google, 48px text for lesser actions. New chat is a 64px violet circle beside the tab bar.
 
 ### Inputs
-Filled with Field, 1px hairline, 24px side padding. Focus is a 1.5px Muted Blue border; errors use Alert with the message below. Search adds a leading icon and a clear button. The composer field is borderless on Recess and grows to five lines.
+Filled, hairline border, 1.5px violet on focus, error border and message below. Search sits on the band: 14% `onBand` fill, no resting border. The composer is borderless with a 24px radius, grows to five lines, and its 48px send circle scales from 0.88 to 1 when there is text.
 
-### Floating navigation
-A 68px stadium with Chats, People and Settings, 12px from a 68px New chat circle. The selected tab has a Blue Wash indicator, a bold label and an icon that turns into place. Chats shows the number of unread chats.
+### Tiles and cards
+Filter tiles (All chats, Unread, Online) hold an icon, bold count and label; the selected one gains a 2px border in the tint's ink. Settings uses hairline cards with 38px tinted icon circles, and a theme switch (Light, Dark, Auto) that slides a violet pill along a 48px track.
 
-### Person avatar
-Photo or initials on the person's tint. 40px in the conversation header, 52px in rows, 60px in Settings, 80px in an empty chat, 120px on profiles. The presence dot is 27% of the size with a 2px Paper ring.
+### Glass tab bar
+Chats, People and Settings, each icon over label, in a 64px stadium with a 4px inset. The highlight springs to the tapped tab, stretches with speed and follows a finger, with a haptic tick per tab.
 
-### List row
-Name and time above preview and unread badge. The badge is 22px, grows with text size, and stops at 99+.
+### Avatars
+`PersonAvatar` shows a photo or an `AvatarDesign`. Everyone has a design derived from their ID until they choose; it also covers photo loading and failure. Sizes: 30 beside bubbles, 40 in the chat header, 52 in rows, 96 on the People wall, 120 on profiles. The presence dot is 27% of the size with a 2px ring in the colour behind it (`backdrop`).
 
-### Message bubble
-10px by 16px padding, time and status on the last line when they fit. Own messages show a clock (sending), one check (sent) or two checks in Muted Blue (read). Long press opens the actions sheet.
-
-### Settings card and theme switch
-Cards are Field with a hairline and 28px corners. The theme switch is a three-part pill whose Muted Blue thumb slides between Light, Dark and Auto.
-
-### Sheets, menus and messages
-Sheets carry a drag handle and hold short tasks: new chat, message actions, photo source, chat background. Dialogs are only for confirming a delete. Snackbars float as inverse pills.
-
-### Empty, loading and error states
-`EmptyState` gives a title, one sentence and usually an action. Lists load as still placeholder shapes, with no shimmer.
+### Message bubbles
+At most 80% of the width, all corners 22px, no tail. Messages within five minutes sit 3px apart, groups 12px, and the other person's avatar joins the last of a group. Time sits inside; mine adds clock, check, or violet double check for sending, sent, read.
 
 ### Motion
-Everything decelerates on `Motion.curve` (ease-out quart) unless the platform owns the movement. `quick` is 160ms for feedback, `standard` 240ms for changes of state, `expressive` 420ms for the few movements meant to be noticed.
-
-- **Logo assembly** (900ms): the line grows from its centre, then the halves unfold from where they meet it. Plays on sign-in, the Chats title and empty chat lists; tap to replay. Android 12 and later play the same stages at launch. Other launch screens are still.
-- **Photo flight:** `PersonAvatar(travels: true)` moves between list, chat and profile. Only the visible tab may take part, through `HeroMode`.
-- **Tab glide:** 24px from the side the tab sits on, 240ms.
-- **Select turn:** an icon turns and grows from 80% when selected, 420ms. The gear turns a quarter, other tabs 0.04 of a turn, theme icons 0.12.
-- **Settle in:** rows rise 14px and fade, 35ms apart, for the first nine beats. First load only; never on search or scroll.
-- **Message arrival:** a new message grows from 85% at its sender's bottom corner, 240ms. History appears at once.
-
-### Named Rules
-**The Reduced Motion Rule.** Pass every duration through `Motion.of(context, ...)`. Code that drives its own controller checks `MediaQuery.disableAnimationsOf` first.
-
-**The Once Rule.** Entrance motion plays when something is new. Scrolling, searching and returning never replay it.
+`Motion.quick` 160ms for small state changes, `standard` 240ms for tabs, bubbles and switches, `expressive` 420ms for icon turns, list settling and theme fades, all on `easeOutQuart`. The logo assembles in 900ms, in the app and on Android 12+ launch; tap an animated logo to replay it. Rows settle in 35ms apart on first load only. Avatars fly between screens. In-app motion stops when the phone asks to remove animations.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** take colours, text styles, spacing, corners and durations from the theme files. A new shade goes there first.
-- **Do** check light, dark and large text for every new screen.
-- **Do** give status words as well as colour: "Online", "Sent", "Read", "Sending".
-- **Do** build people rows from `ContactRow` and `PersonAvatar`, so tint, presence and photo flight come with them.
-- **Do** give every icon button a tooltip.
-- **Do** cap new full-page content at 640 on tablets.
+- **Do** take every colour from `AppColors` or `ChatColors`, and add light and dark together.
+- **Do** wrap durations in `Motion.of(context, ...)` and check `disableAnimationsOf` for springs, controllers and heroes.
+- **Do** give unread and delivery states a word or screen-reader label as well as a colour.
+- **Do** keep touch targets at least 48px.
+- **Do** check new screens on Android, in both themes and at the largest text size.
 
 ### Don't:
-- **Don't** use Material `Icons` or Cupertino icons. Lucide only.
-- **Don't** add a second accent colour. Pastels are for people and chat backgrounds.
-- **Don't** fill headers or whole screens with Muted Blue.
-- **Don't** put shadows on cards, rows, fields or bubbles.
-- **Don't** add looping or decorative motion. Progress spinners are the only thing that repeats.
-- **Don't** use black and white outside the full-screen photo viewer, except white as a named token.
+- **Don't** use drawn humans or bare initials as avatars.
+- **Don't** mix in Material or Cupertino icons, or a second typeface.

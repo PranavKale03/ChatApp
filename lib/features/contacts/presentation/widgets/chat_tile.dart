@@ -56,9 +56,11 @@ class ChatTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 3),
-          SizedBox(
+          ConstrainedBox(
             // Keeps rows level whether or not there is a badge.
-            height: MediaQuery.textScalerOf(context).scale(22),
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.textScalerOf(context).scale(22),
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -112,14 +114,14 @@ class _UnreadBadge extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: ShapeDecoration(
-                color: context.colors.primary,
+                color: context.colors.tertiary,
                 shape: const StadiumBorder(),
               ),
               child: Text(
                 count > 99 ? '99+' : '$count',
                 semanticsLabel: '$count unread',
                 style: context.text.labelSmall?.copyWith(
-                  color: context.colors.onPrimary,
+                  color: context.colors.onTertiary,
                   fontWeight: FontWeight.w700,
                   height: 1,
                 ),

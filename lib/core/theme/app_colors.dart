@@ -2,141 +2,153 @@ import 'package:material_ui/material_ui.dart';
 
 /// Every colour in the app comes from here, as a light and a dark set.
 abstract final class AppColors {
+  /// The logo's colours, the same in both themes.
+  static const plum = Color(0xFF321B47);
+  static const coral = Color(0xFFF47C6E);
+  static const sun = Color(0xFFF7BC45);
+
   static const light = ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF4A6CB0),
+    primary: Color(0xFF6C47A6),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFDDE7FA),
-    onPrimaryContainer: Color(0xFF27426F),
-    secondary: Color(0xFF55698C),
+    primaryContainer: Color(0xFFE9E9EC),
+    onPrimaryContainer: Color(0xFF5B3A94),
+    secondary: Color(0xFF5F5F66),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFE6EDFA),
-    onSecondaryContainer: Color(0xFF2F4468),
-    error: Color(0xFFA8464A),
+    secondaryContainer: Color(0xFFE9E9EC),
+    onSecondaryContainer: Color(0xFF1C1C1E),
+    tertiary: Color(0xFFC4453B),
+    onTertiary: Color(0xFFFFFFFF),
+    error: Color(0xFFB3404A),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFF8E2E2),
-    onErrorContainer: Color(0xFF6E2A2E),
-    surface: Color(0xFFFBFCFE),
-    onSurface: Color(0xFF202B3E),
-    onSurfaceVariant: Color(0xFF59667C),
+    errorContainer: Color(0xFFFBE1E1),
+    onErrorContainer: Color(0xFF71242C),
+    surface: Color(0xFFFFFFFF),
+    onSurface: Color(0xFF1C1C1E),
+    onSurfaceVariant: Color(0xFF5F5F66),
     surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFF5F7FB),
-    surfaceContainer: Color(0xFFEFF3F9),
-    surfaceContainerHigh: Color(0xFFE9EEF6),
-    surfaceContainerHighest: Color(0xFFE2E8F2),
-    outline: Color(0xFF7B889D),
-    outlineVariant: Color(0xFFDCE3EE),
-    inverseSurface: Color(0xFF2C3850),
-    onInverseSurface: Color(0xFFF2F5FA),
-    inversePrimary: Color(0xFFABC2EE),
+    surfaceContainerLow: Color(0xFFF7F7F8),
+    surfaceContainer: Color(0xFFF0F0F2),
+    surfaceContainerHigh: Color(0xFFE9E9EC),
+    surfaceContainerHighest: Color(0xFFE0E0E3),
+    outline: Color(0xFF85858A),
+    outlineVariant: Color(0xFFE2E2E5),
+    inverseSurface: Color(0xFF2A2A2C),
+    onInverseSurface: Color(0xFFF7F7F8),
+    inversePrimary: Color(0xFFCBB0F2),
   );
 
   static const dark = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFFA6BEEC),
-    onPrimary: Color(0xFF182A4A),
-    primaryContainer: Color(0xFF30456C),
-    onPrimaryContainer: Color(0xFFDDE7FA),
-    secondary: Color(0xFFB3C1D9),
-    onSecondary: Color(0xFF1F2C44),
-    secondaryContainer: Color(0xFF28364F),
-    onSecondaryContainer: Color(0xFFD6E1F5),
-    error: Color(0xFFE9A6A6),
+    primary: Color(0xFFCBB0F2),
+    onPrimary: Color(0xFF36205A),
+    primaryContainer: Color(0xFF3A3A3D),
+    onPrimaryContainer: Color(0xFFFFFFFF),
+    secondary: Color(0xFFC9BAD9),
+    onSecondary: Color(0xFF32263F),
+    secondaryContainer: Color(0xFF2A2A2D),
+    onSecondaryContainer: Color(0xFFEDEDEF),
+    tertiary: Color(0xFFFF9C8E),
+    onTertiary: Color(0xFF4A1712),
+    error: Color(0xFFF0A5A5),
     onError: Color(0xFF4A1A1D),
     errorContainer: Color(0xFF57292C),
     onErrorContainer: Color(0xFFF8DCDC),
-    surface: Color(0xFF141A24),
-    onSurface: Color(0xFFE3E9F2),
-    onSurfaceVariant: Color(0xFFA3AFC2),
-    surfaceContainerLowest: Color(0xFF10151E),
-    surfaceContainerLow: Color(0xFF19202C),
-    surfaceContainer: Color(0xFF1E2633),
-    surfaceContainerHigh: Color(0xFF253040),
-    surfaceContainerHighest: Color(0xFF2E3A4C),
-    outline: Color(0xFF7F8CA2),
-    outlineVariant: Color(0xFF2D3849),
-    inverseSurface: Color(0xFFDFE6F1),
-    onInverseSurface: Color(0xFF202B3E),
-    inversePrimary: Color(0xFF4A6CB0),
+    surface: Color(0xFF0B0B0C),
+    onSurface: Color(0xFFF2F2F3),
+    onSurfaceVariant: Color(0xFFA9A9AE),
+    surfaceContainerLowest: Color(0xFF000000),
+    surfaceContainerLow: Color(0xFF161617),
+    surfaceContainer: Color(0xFF1C1C1E),
+    surfaceContainerHigh: Color(0xFF262628),
+    surfaceContainerHighest: Color(0xFF313134),
+    outline: Color(0xFF85858A),
+    outlineVariant: Color(0xFF2C2C2F),
+    inverseSurface: Color(0xFFE9E9EB),
+    onInverseSurface: Color(0xFF1C1C1E),
+    inversePrimary: Color(0xFF6C47A6),
   );
 }
 
 /// A pale fill with a deeper shade of the same hue on top.
 typedef Tint = ({Color fill, Color ink});
 
-/// Colours for chat that Material's scheme has no role for.
+/// Colours for this app that Material's scheme has no role for.
 class ChatColors extends ThemeExtension<ChatColors> {
   const ChatColors({
+    required this.band,
+    required this.onBand,
     required this.mine,
     required this.onMine,
     required this.theirs,
     required this.onTheirs,
     required this.online,
-    required this.avatars,
+    required this.coral,
+    required this.sun,
+    required this.mint,
+    required this.lilac,
     required this.wallpapers,
   });
 
   static const light = ChatColors(
-    mine: Color(0xFFD9E5FB),
-    onMine: Color(0xFF22365A),
-    theirs: Color(0xFFFFFFFF),
-    onTheirs: Color(0xFF202B3E),
-    online: Color(0xFF4F9B7C),
-    avatars: [
-      (fill: Color(0xFFDDE7FA), ink: Color(0xFF3A5891)),
-      (fill: Color(0xFFDCEFE6), ink: Color(0xFF2F6B53)),
-      (fill: Color(0xFFE9E3F7), ink: Color(0xFF61509A)),
-      (fill: Color(0xFFFBE6DC), ink: Color(0xFF8F4F33)),
-      (fill: Color(0xFFF8E1E8), ink: Color(0xFF914560)),
-      (fill: Color(0xFFD9EEF2), ink: Color(0xFF27687A)),
-    ],
+    band: AppColors.plum,
+    onBand: Color(0xFFFFFFFF),
+    mine: Color(0xFFD3C0F5),
+    onMine: Color(0xFF33204F),
+    theirs: Color(0xFFF0F0F2),
+    onTheirs: Color(0xFF1C1C1E),
+    online: Color(0xFF2FA57C),
+    coral: (fill: Color(0xFFFFCDC4), ink: Color(0xFF8F372E)),
+    sun: (fill: Color(0xFFFFDF9C), ink: Color(0xFF74500A)),
+    mint: (fill: Color(0xFFB9E6D2), ink: Color(0xFF1B6146)),
+    lilac: (fill: Color(0xFFD9CAF8), ink: Color(0xFF563A8C)),
     wallpapers: [
-      Color(0xFFF0F4FA),
-      Color(0xFFEAF4EF),
-      Color(0xFFF1EDF9),
-      Color(0xFFFBF0EA),
-      Color(0xFFFAEDF1),
-      Color(0xFFE8F3F5),
+      Color(0xFFFFFFFF),
+      Color(0xFFDCEAE2),
+      Color(0xFFDDE6F0),
+      Color(0xFFF3E2D8),
+      Color(0xFFF1DDE3),
+      Color(0xFFD8E8EB),
     ],
   );
 
   static const dark = ChatColors(
-    mine: Color(0xFF30456C),
-    onMine: Color(0xFFE4ECFB),
-    theirs: Color(0xFF253040),
-    onTheirs: Color(0xFFE3E9F2),
-    online: Color(0xFF7CC5A6),
-    avatars: [
-      (fill: Color(0xFF2C3D5E), ink: Color(0xFFBCD0F5)),
-      (fill: Color(0xFF274539), ink: Color(0xFFADDCC7)),
-      (fill: Color(0xFF3B3456), ink: Color(0xFFD2C6F3)),
-      (fill: Color(0xFF4E352A), ink: Color(0xFFF2C6B0)),
-      (fill: Color(0xFF4B2F39), ink: Color(0xFFF0BFCE)),
-      (fill: Color(0xFF24424A), ink: Color(0xFFAEDAE4)),
-    ],
+    band: Color(0xFF1C1C1E),
+    onBand: Color(0xFFFFFFFF),
+    mine: Color(0xFF4B3470),
+    onMine: Color(0xFFF0E6FD),
+    theirs: Color(0xFF262628),
+    onTheirs: Color(0xFFF2F2F3),
+    online: Color(0xFF6BD0A8),
+    coral: (fill: Color(0xFF5A302C), ink: Color(0xFFFFC4BB)),
+    sun: (fill: Color(0xFF4F3C14), ink: Color(0xFFFBD98C)),
+    mint: (fill: Color(0xFF20493A), ink: Color(0xFFACE5CB)),
+    lilac: (fill: Color(0xFF453563), ink: Color(0xFFDACBF9)),
     wallpapers: [
-      Color(0xFF10151E),
-      Color(0xFF111A17),
-      Color(0xFF17141F),
-      Color(0xFF1C1613),
-      Color(0xFF1C1418),
-      Color(0xFF10191C),
+      Color(0xFF0B0B0C),
+      Color(0xFF0C1310),
+      Color(0xFF0C1016),
+      Color(0xFF15100D),
+      Color(0xFF150E11),
+      Color(0xFF0B1214),
     ],
   );
 
+  /// The strip behind every screen's title.
+  final Color band;
+  final Color onBand;
   final Color mine;
   final Color onMine;
   final Color theirs;
   final Color onTheirs;
   final Color online;
-  final List<Tint> avatars;
+  final Tint coral;
+  final Tint sun;
+  final Tint mint;
+  final Tint lilac;
 
   /// The first entry is the default conversation background.
   final List<Color> wallpapers;
-
-  /// A person keeps the same tint everywhere.
-  Tint avatarFor(String id) =>
-      avatars[id.codeUnits.fold(0, (sum, unit) => sum + unit) % avatars.length];
 
   @override
   ChatColors copyWith() => this;

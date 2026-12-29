@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,10 @@ abstract final class AppTheme {
 
   static ThemeData _build(ColorScheme colors, ChatColors chat) {
     final text = _textTheme(colors);
+    // Shadows don't show on black, so raised surfaces are lighter instead.
+    final raised = colors.brightness == Brightness.dark
+        ? colors.surfaceContainer
+        : colors.surface;
     final controlShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Corner.control),
     );
@@ -58,11 +63,13 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.surface,
       extensions: [chat],
       appBarTheme: AppBarThemeData(
-        backgroundColor: colors.surface,
+        backgroundColor: chat.band,
+        foregroundColor: chat.onBand,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: text.titleLarge,
+        titleTextStyle: text.titleLarge?.copyWith(color: chat.onBand),
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (context) => Icon(
@@ -118,57 +125,32 @@ abstract final class AppTheme {
         errorBorder: inputBorder(colors.error),
         focusedErrorBorder: inputBorder(colors.error, 1.5),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        // Lighter than the page in both themes, so the bar reads as raised.
-        backgroundColor: colors.brightness == Brightness.dark
-            ? colors.surfaceContainerHigh
-            : colors.surfaceContainerLowest,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        indicatorColor: colors.primaryContainer,
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            size: 22,
-            color: states.contains(WidgetState.selected)
-                ? colors.onPrimaryContainer
-                : colors.onSurfaceVariant,
-          ),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => text.labelSmall?.copyWith(
-            color: states.contains(WidgetState.selected)
-                ? colors.onSurface
-                : colors.onSurfaceVariant,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : null,
-          ),
-        ),
-      ),
       badgeTheme: BadgeThemeData(
-        backgroundColor: colors.primary,
-        textColor: colors.onPrimary,
+        backgroundColor: colors.tertiary,
+        textColor: colors.onTertiary,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colors.surface,
+        backgroundColor: raised,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: colors.outline,
         constraints: const BoxConstraints(maxWidth: maxContentWidth),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
+        // Some sheets don't dim the page, so they need an edge of their own.
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(Corner.sheet),
           ),
+          side: BorderSide(color: colors.outlineVariant),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: colors.surface,
+        backgroundColor: raised,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: text.titleLarge,
         contentTextStyle: text.bodyLarge,
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: colors.surfaceContainerLowest,
+        color: raised,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Corner.bubble),

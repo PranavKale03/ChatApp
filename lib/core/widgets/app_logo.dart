@@ -1,15 +1,24 @@
+import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Kinline mark: two people meeting along one line, forming a K.
 class AppLogo extends StatefulWidget {
-  const AppLogo({super.key, this.size = 64, this.animate = false});
+  const AppLogo({
+    super.key,
+    this.size = 64,
+    this.animate = false,
+    this.onPlum = false,
+  });
 
   final double size;
 
   /// Draws the line, then unfolds the two halves from where they meet it.
   /// A tap plays it again.
   final bool animate;
+
+  /// For the plum band and launch screen, where a plum line would vanish.
+  final bool onPlum;
 
   @override
   State<AppLogo> createState() => _AppLogoState();
@@ -46,8 +55,8 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
+    final isLight =
+        widget.onPlum || Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       label: 'Kinline',
       image: true,
@@ -57,8 +66,7 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
         child: CustomPaint(
           size: Size.square(widget.size),
           painter: _LogoPainter(
-            strong: colors.primary,
-            soft: isDark ? const Color(0xFF6483BD) : const Color(0xFF8FAEE3),
+            line: isLight ? Colors.white : AppColors.plum,
             assembly: _assembly,
           ),
         ),
@@ -68,14 +76,10 @@ class _AppLogoState extends State<AppLogo> with SingleTickerProviderStateMixin {
 }
 
 class _LogoPainter extends CustomPainter {
-  _LogoPainter({
-    required this.strong,
-    required this.soft,
-    required this.assembly,
-  }) : super(repaint: assembly);
+  _LogoPainter({required this.line, required this.assembly})
+    : super(repaint: assembly);
 
-  final Color strong;
-  final Color soft;
+  final Color line;
   final Animation<double> assembly;
 
   // Drawn on a 64-unit square. assets/brand/logo.svg holds the same shapes.
@@ -108,16 +112,30 @@ class _LogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 64);
-    final line = _lineStage.transform(assembly.value);
+    final grown = _lineStage.transform(assembly.value);
     canvas
       ..save()
       ..translate(0, 32)
-      ..scale(1, line)
+      ..scale(1, grown)
       ..translate(0, -32)
-      ..drawRRect(_line, Paint()..color = strong)
+      ..drawRRect(_line, Paint()..color = line)
       ..restore();
-    _unfold(canvas, _upper, const Offset(25, 29), strong, _upperStage, 1);
-    _unfold(canvas, _lower, const Offset(25, 35), soft, _lowerStage, -1);
+    _unfold(
+      canvas,
+      _upper,
+      const Offset(25, 29),
+      AppColors.coral,
+      _upperStage,
+      1,
+    );
+    _unfold(
+      canvas,
+      _lower,
+      const Offset(25, 35),
+      AppColors.sun,
+      _lowerStage,
+      -1,
+    );
   }
 
   /// Opens [half] from [hinge], the corner where it meets the line.
@@ -142,6 +160,5 @@ class _LogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) =>
-      old.strong != strong || old.soft != soft;
+  bool shouldRepaint(_LogoPainter old) => old.line != line;
 }

@@ -40,7 +40,7 @@ class _SignInScreenState extends AuthFormState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
-      showLogo: true,
+      isWelcome: true,
       title: 'Welcome to Kinline',
       subtitle: 'Sign in to pick up where you left off.',
       children: [

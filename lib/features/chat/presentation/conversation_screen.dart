@@ -149,6 +149,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
               if (older == null || !_isSameDay(older, message))
                 DayDivider(label: context.dayLabel(message.sentAt)),
               MessageBubble(
+                sender: message.fromId == _controller.myId ? null : widget.peer,
                 message: message,
                 isMine: message.fromId == _controller.myId,
                 endsGroup: !_isSameGroup(message, newer),

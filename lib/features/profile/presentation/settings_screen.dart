@@ -1,7 +1,7 @@
 import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
-import 'package:kinline/core/widgets/page_title.dart';
+import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/features/chat/presentation/wallpaper_sheet.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
@@ -25,53 +25,63 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: ListView(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom + Space.lg,
-            ),
-            children: [
-              const PageTitle('Settings'),
-              const SizedBox(height: Space.sm),
-              const _Card(child: _ProfileRow()),
-              _Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, Space.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+    return HomePage(
+      title: 'Settings',
+      child: ListView(
+        padding: EdgeInsets.only(
+          top: Space.lg,
+          bottom: MediaQuery.paddingOf(context).bottom + Space.lg,
+        ),
+        children: [
+          const _Card(child: _ProfileRow()),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, Space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text('Theme', style: context.text.titleMedium),
-                          const SizedBox(height: Space.md),
-                          const ThemeSwitch(),
+                          _IconDot(
+                            LucideIcons.sunMoon,
+                            context.chatColors.lilac,
+                          ),
+                          const SizedBox(width: Space.lg),
+                          Expanded(
+                            child: Text(
+                              'Theme',
+                              style: context.text.titleMedium,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    _Row(
-                      icon: LucideIcons.palette,
-                      label: 'Chat background',
-                      onTap: () => showWallpaperSheet(context),
-                    ),
-                  ],
+                      const SizedBox(height: Space.md),
+                      const ThemeSwitch(),
+                    ],
+                  ),
                 ),
-              ),
-              _Card(
-                child: _Row(
-                  icon: LucideIcons.logOut,
-                  label: 'Sign out',
-                  color: context.colors.error,
-                  onTap: () => _signOut(context),
+                _Row(
+                  icon: LucideIcons.palette,
+                  tint: context.chatColors.sun,
+                  label: 'Chat background',
+                  onTap: () => showWallpaperSheet(context),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          _Card(
+            child: _Row(
+              icon: LucideIcons.logOut,
+              tint: context.chatColors.coral,
+              label: 'Sign out',
+              color: context.colors.error,
+              onTap: () => _signOut(context),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -102,12 +112,14 @@ class _Card extends StatelessWidget {
 class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
+    required this.tint,
     required this.label,
     required this.onTap,
     this.color,
   });
 
   final IconData icon;
+  final Tint tint;
   final String label;
   final VoidCallback onTap;
 
@@ -120,7 +132,7 @@ class _Row extends StatelessWidget {
     return ListTile(
       minTileHeight: 60,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: Icon(icon, size: 22, color: color ?? quiet),
+      leading: _IconDot(icon, tint),
       title: Text(
         label,
         style: context.text.titleMedium?.copyWith(color: color),
@@ -131,6 +143,20 @@ class _Row extends StatelessWidget {
       onTap: onTap,
     );
   }
+}
+
+class _IconDot extends StatelessWidget {
+  const _IconDot(this.icon, this.tint);
+
+  final IconData icon;
+  final Tint tint;
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: 19,
+    backgroundColor: tint.fill,
+    child: Icon(icon, size: 20, color: tint.ink),
+  );
 }
 
 class _ProfileRow extends StatefulWidget {

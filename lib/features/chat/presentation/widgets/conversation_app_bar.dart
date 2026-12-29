@@ -48,11 +48,15 @@ class _ConversationAppBarState extends State<ConversationAppBar> {
               padding: const EdgeInsets.all(Space.xs),
               child: Row(
                 children: [
-                  PersonAvatar(
-                    person: peer,
-                    size: 40,
-                    showPresence: true,
-                    travels: true,
+                  // The status is written out beside it.
+                  ExcludeSemantics(
+                    child: PersonAvatar(
+                      person: peer,
+                      size: 40,
+                      showPresence: true,
+                      travels: true,
+                      backdrop: context.chatColors.band,
+                    ),
                   ),
                   const SizedBox(width: Space.md),
                   Expanded(
@@ -63,7 +67,9 @@ class _ConversationAppBarState extends State<ConversationAppBar> {
                           peer.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.text.titleMedium,
+                          style: context.text.titleMedium?.copyWith(
+                            color: context.chatColors.onBand,
+                          ),
                         ),
                         AnimatedSwitcher(
                           duration: Motion.of(context, Motion.standard),
@@ -77,7 +83,9 @@ class _ConversationAppBarState extends State<ConversationAppBar> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.text.bodySmall?.copyWith(
-                              color: context.colors.onSurfaceVariant,
+                              color: context.chatColors.onBand.withValues(
+                                alpha: 0.78,
+                              ),
                             ),
                           ),
                         ),

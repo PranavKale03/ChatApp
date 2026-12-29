@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:kinline/core/avatar/avatar_art.dart';
+import 'package:kinline/core/avatar/avatar_design.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A person's photo, or their initials on a soft tint that is always theirs.
+/// A person's photo, or their geometric design.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
     super.key,
@@ -11,6 +13,7 @@ class PersonAvatar extends StatelessWidget {
     this.size = 52,
     this.showPresence = false,
     this.travels = false,
+    this.backdrop,
   });
 
   final UserProfile person;
@@ -20,41 +23,34 @@ class PersonAvatar extends StatelessWidget {
   /// Flies to the same person's photo on the next screen.
   final bool travels;
 
+  /// What the avatar sits on, if not the page, so the presence ring blends in.
+  final Color? backdrop;
+
   @override
   Widget build(BuildContext context) {
-    final tint = context.chatColors.avatarFor(person.id);
-    final fallback = ColoredBox(
-      color: tint.fill,
-      child: Center(
-        child: Text(
-          initialsOf(person.name),
-          textScaler: TextScaler.noScaling,
-          style: context.text.titleMedium?.copyWith(
-            color: tint.ink,
-            fontSize: size * 0.36,
-            height: 1,
-          ),
-        ),
-      ),
-    );
+    final chosen = AvatarDesign.tryParse(person.imageUrl);
+    final art = AvatarArt(chosen ?? AvatarDesign.forId(person.id));
+    final hasPhoto = chosen == null && person.imageUrl.isNotEmpty;
 
-    final avatar = ExcludeSemantics(
+    final avatar = Semantics(
+      label: showPresence && person.isOnline ? 'Online' : null,
+      excludeSemantics: true,
       child: SizedBox.square(
         dimension: size,
         child: Stack(
           children: [
             Positioned.fill(
               child: ClipOval(
-                child: person.imageUrl.isEmpty
-                    ? fallback
+                child: !hasPhoto
+                    ? art
                     : CachedNetworkImage(
                         imageUrl: person.imageUrl,
                         fit: BoxFit.cover,
                         memCacheWidth:
                             (size * MediaQuery.devicePixelRatioOf(context))
                                 .round(),
-                        placeholder: (_, _) => fallback,
-                        errorWidget: (_, _, _) => fallback,
+                        placeholder: (_, _) => art,
+                        errorWidget: (_, _, _) => art,
                       ),
               ),
             ),
@@ -68,7 +64,10 @@ class PersonAvatar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: context.chatColors.online,
                     shape: BoxShape.circle,
-                    border: Border.all(color: context.colors.surface, width: 2),
+                    border: Border.all(
+                      color: backdrop ?? context.colors.surface,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -87,13 +86,4 @@ class PersonAvatar extends StatelessWidget {
       child: avatar,
     );
   }
-}
-
-/// "Rohan Mehta" becomes "RM", "aai" becomes "A".
-String initialsOf(String name) {
-  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  if (words.isEmpty) return '?';
-  final first = words.first.characters.first;
-  final last = words.length > 1 ? words.last.characters.first : '';
-  return '$first$last'.toUpperCase();
 }

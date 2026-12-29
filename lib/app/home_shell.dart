@@ -1,6 +1,7 @@
 import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_theme.dart';
-import 'package:kinline/core/widgets/floating_nav_bar.dart';
+import 'package:kinline/core/widgets/glass_tab_bar.dart';
+import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
 import 'package:kinline/features/contacts/presentation/chats_screen.dart';
 import 'package:kinline/features/contacts/presentation/new_chat_sheet.dart';
@@ -67,19 +68,9 @@ class _HomeShellState extends State<HomeShell>
       },
       child: Scaffold(
         extendBody: true,
-        // The new tab glides in from the side it sits on.
-        body: AnimatedBuilder(
-          animation: _glide,
-          builder: (context, child) {
-            final progress = Motion.curve.transform(_glide.value);
-            return Opacity(
-              opacity: progress,
-              child: Transform.translate(
-                offset: Offset(24 * _direction * (1 - progress), 0),
-                child: child,
-              ),
-            );
-          },
+        body: TabGlide(
+          progress: _glide,
+          direction: _direction,
           child: IndexedStack(
             index: _tab,
             children: [
@@ -100,20 +91,17 @@ class _HomeShellState extends State<HomeShell>
         ),
         bottomNavigationBar: ListenableBuilder(
           listenable: _controller,
-          builder: (context, _) => FloatingNavBar(
+          builder: (context, _) => GlassTabBar(
             selected: _tab,
             onSelected: _show,
-            destinations: [
-              FloatingNavDestination(
+            tabs: [
+              GlassTab(
                 icon: LucideIcons.messagesSquare,
                 label: 'Chats',
                 badge: _controller.unreadChats,
               ),
-              const FloatingNavDestination(
-                icon: LucideIcons.usersRound,
-                label: 'People',
-              ),
-              const FloatingNavDestination(
+              const GlassTab(icon: LucideIcons.usersRound, label: 'People'),
+              const GlassTab(
                 turns: 0.25,
                 icon: LucideIcons.settings,
                 label: 'Settings',

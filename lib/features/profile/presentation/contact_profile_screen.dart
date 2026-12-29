@@ -21,7 +21,7 @@ class ContactProfileScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               Space.xl,
-              Space.sm,
+              Space.xl,
               Space.xl,
               Space.xxxl,
             ),
