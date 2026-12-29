@@ -1,0 +1,98 @@
+import 'dart:developer';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
+import 'package:kinline/core/theme/theme_preference.dart';
+import 'package:kinline/features/auth/data/auth_repository.dart';
+import 'package:kinline/features/chat/data/chat_repository.dart';
+import 'package:kinline/features/chat/data/wallpaper_preference.dart';
+import 'package:kinline/features/contacts/data/contact_repository.dart';
+import 'package:kinline/features/profile/data/profile_repository.dart';
+
+/// What the app needs before anyone has signed in.
+class AppServices {
+  const AppServices({required this.auth, required this.openSession});
+
+  final AuthRepository auth;
+  final UserSession Function(User user) openSession;
+}
+
+/// Everything that belongs to one signed-in person.
+class UserSession {
+  UserSession({
+    required this.userId,
+    required this.email,
+    required this.profile,
+    required this.contacts,
+    required this.chats,
+    this.displayName,
+    this.photoUrl,
+  });
+
+  final String userId;
+  final String email;
+  final String? displayName;
+  final String? photoUrl;
+  final ProfileRepository profile;
+  final ContactRepository contacts;
+  final ChatRepository chats;
+  // Not late: it must be loaded before the first chat opens.
+  final wallpaper = WallpaperPreference();
+
+  Future<void> start() async {
+    try {
+      await profile.ensureExists(
+        email: email,
+        name: displayName,
+        imageUrl: photoUrl,
+      );
+      await profile.setOnline(true);
+    } catch (error, stack) {
+      // Chatting still works without presence, so carry on.
+      log('Session start was incomplete', error: error, stackTrace: stack);
+    }
+  }
+
+  bool _askedForPush = false;
+
+  /// Asks after the first sent message, when a reply is worth hearing about.
+  Future<void> offerPush() async {
+    if (_askedForPush) return;
+    _askedForPush = true;
+    try {
+      await profile.registerForPush();
+    } catch (error, stack) {
+      log('Push registration failed', error: error, stackTrace: stack);
+    }
+  }
+}
+
+/// Gives every screen the services, and the session once there is one.
+class SessionScope extends InheritedWidget {
+  const SessionScope({
+    super.key,
+    required this.auth,
+    required this.theme,
+    required this.session,
+    required super.child,
+  });
+
+  final AuthRepository auth;
+  final ThemePreference theme;
+  final UserSession? session;
+
+  static SessionScope _of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SessionScope>()!;
+
+  @override
+  bool updateShouldNotify(SessionScope oldWidget) => false;
+}
+
+extension SessionContext on BuildContext {
+  AuthRepository get auth => SessionScope._of(this).auth;
+
+  ThemePreference get themePreference => SessionScope._of(this).theme;
+
+  /// Only for screens behind sign-in.
+  UserSession get session => SessionScope._of(this).session!;
+}

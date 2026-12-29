@@ -1,39 +1,63 @@
-# We Chat
-![Status](https://img.shields.io/badge/Status-Active-brightgreen)
-![Dart](https://img.shields.io/badge/dart-100%25-brightgreen)
-![Flutter](https://img.shields.io/badge/Flutter-Cross%20Platform-blue)
+# Kinline
 
-<b>Simple, Decent & Feature Rich Chatting Application.</b></br>
+Private one-to-one messaging for friends, family and small teams. You add people by email, with no phone number and no address book upload.
 
+Built with Flutter for Android and iOS, on Firebase Auth, Firestore, Storage and Messaging.
 
-<b>Some ScreenShots(Actual App Even Looks Better 😃):</b></br><br>
-<kbd>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/8.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/2.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/3.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/4.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/5.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/6.png" width=30% height=30%/>
-<img src="https://github.com/HarshAndroid/we_chat/blob/master/screenshots/7.png" width=30% height=30%/>
-</kbd>
-<br>
-<br>
-  
- <b>Features👇 : </b>
-<ul>
-<li>Show only known users or contacts
-<li>Real-Time Messaging (With Firebase)
-<li>Google Sign-In (No account or mobile number needed)
-<li>Adding Users using Email Id
-<li>Simple User Profile (with Photo, About, Last-seen, Created-at)
-<li>Message Read Status
-<li>Message Delete & Edit Feature
-<li>Message Notification (Push Notification)
-<li>Decent UI with New Material Widgets
-<li>And Much More....
-</ul>
-  
+## Run it locally
 
-<!--  <b>Note:</b> This Project is Much More Improved (i.e. Contains New Features) & Optimized than Youtube Course Project. -->
-<!-- For Feedback or Suggestions Mail Me At cmhetre235@gmail.com 🙂
- -->
+You need Flutter 3.47 or newer, Node.js and Java. No Firebase account is needed, because this uses local emulators.
+
+```sh
+# 1. Start the local Firebase emulators and leave them running
+npx firebase-tools@14 emulators:start --project wechat-24b14 --only auth,firestore,storage
+
+# 2. In a second terminal, add demo people and chats
+dart run tool/seed_emulators.dart
+
+# 3. Run the app
+flutter run --dart-define=USE_EMULATORS=true
+```
+
+Sign in with `demo@example.com` / `demo1234`. Demo data disappears when the emulators stop. Google sign-in and push notifications need a real Firebase project.
+
+## Connect a Firebase project
+
+1. Create a project and turn on Email/Password and Google sign-in, Firestore, Storage and Cloud Messaging.
+2. Choose your application ID, then change it in `android/app/build.gradle.kts` and in the Runner target in Xcode.
+3. Run `flutterfire configure`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
+4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`.
+
+## Structure
+
+```
+lib/
+  app/        Startup, Firebase setup, session, the three home tabs
+  core/       Theme tokens, shared widgets, utilities
+  features/
+    auth/       Sign in, sign up, password reset
+    contacts/   Chats and People tabs, adding people
+    chat/       Conversation, composer, message actions
+    profile/    Settings, your profile and other people's
+tool/         Demo data for the emulators
+```
+
+Each feature has two layers:
+
+- `data/` holds models and repositories. Only this layer talks to Firebase.
+- `presentation/` holds screens, their controllers and their widgets.
+
+Screens reach repositories through `context.session` and `context.auth`, so tests can pass in fakes. Colours, spacing, corner sizes and motion come only from `core/theme`.
+
+## Image sources
+
+- `assets/brand/logo.svg` is the original artwork. The launcher icons and iOS launch images are rendered from it.
+- `assets/images/google.png` is Google's sign-in mark, carried over from the first version of this app.
+- Icons come from [Lucide](https://lucide.dev). The typeface is [Figtree](assets/fonts/OFL.txt).
+
+## Check your changes
+
+```sh
+flutter analyze
+flutter test
+```

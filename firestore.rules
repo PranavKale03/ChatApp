@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      // People find each other by email, so any signed-in user can look one up.
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.id == userId
+        && request.resource.data.email == request.auth.token.email.lower();
+
+      match /my_users/{contactId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        // You manage your own list, and a message adds you to the other person's.
+        allow write: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == contactId;
+      }
+    }
+
+    match /chats/{conversationId}/messages/{messageId} {
+      function isMember() {
+        return signedIn() && request.auth.uid in conversationId.split('_');
+      }
+
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.fromId == request.auth.uid
+        && request.resource.data.toId in conversationId.split('_');
+      // The sender edits the text; the recipient marks it read.
+      allow update: if isMember() && (
+        (resource.data.fromId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msg']))
+        || (resource.data.toId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']))
+      );
+      allow delete: if isMember() && resource.data.fromId == request.auth.uid;
+    }
+  }
+}

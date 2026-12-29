@@ -1,0 +1,6 @@
+<!-- Matches Motion.curve in lib/core/theme. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.165"
+    android:controlY1="0.84"
+    android:controlX2="0.44"
+    android:controlY2="1" />

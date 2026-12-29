@@ -1,0 +1,79 @@
+<!-- The logo assembling at launch. Same stages as AppLogo in lib/core/widgets. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group android:scaleX="0.72" android:scaleY="0.72" android:translateX="30.960" android:translateY="30.960">
+                <group android:name="line" android:pivotY="32">
+                    <path android:fillColor="@color/brand" android:pathData="M10.5 0A8.500 8.500 0 0 1 19 8.500v47a8.500 8.500 0 0 1-17 0v-47A8.500 8.500 0 0 1 10.500 0z" />
+                </group>
+                <group android:name="upper" android:pivotX="25" android:pivotY="29">
+                    <path android:fillColor="@color/brand" android:pathData="M25 29V16a16 16 0 0 1 16-16h13a8 8 0 0 1 8 8a21 21 0 0 1-21 21z" />
+                </group>
+                <group android:name="lower" android:pivotX="25" android:pivotY="35">
+                    <path android:fillColor="@color/brand_soft" android:pathData="M25 35h16a21 21 0 0 1 21 21a8 8 0 0 1-8 8H41a16 16 0 0 1-16-16z" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="line">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.5" android:value="1" android:interpolator="@interpolator/settle" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="upper">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.2" android:value="0" />
+                    <keyframe android:fraction="0.85" android:value="1" android:interpolator="@interpolator/settle" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+                <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.2" android:value="0" />
+                    <keyframe android:fraction="0.85" android:value="1" android:interpolator="@interpolator/settle" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+                <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="51.6" />
+                    <keyframe android:fraction="0.2" android:value="51.6" />
+                    <keyframe android:fraction="0.85" android:value="0" android:interpolator="@interpolator/settle" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="lower">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.35" android:value="0" />
+                    <keyframe android:fraction="1" android:value="1" android:interpolator="@interpolator/settle" />
+                </propertyValuesHolder>
+                <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.35" android:value="0" />
+                    <keyframe android:fraction="1" android:value="1" android:interpolator="@interpolator/settle" />
+                </propertyValuesHolder>
+                <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="-51.6" />
+                    <keyframe android:fraction="0.35" android:value="-51.6" />
+                    <keyframe android:fraction="1" android:value="0" android:interpolator="@interpolator/settle" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>

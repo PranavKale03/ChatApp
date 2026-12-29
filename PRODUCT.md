@@ -1,0 +1,40 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+adaptive
+
+## Users
+People who already know each other: friends, family, and small teams of colleagues. The same person moves between these on one phone throughout the day. All three contexts are first-class.
+
+## Product Purpose
+Private one-to-one messaging. You add someone by the email they registered with and start talking. Success is finding the right person and replying without friction.
+
+## Positioning
+Contacts are added deliberately by email. No phone number is needed and no address book is uploaded.
+
+## Capabilities and Constraints
+- Works today: email/password and Google sign-in, password reset, add contact by email, one-to-one text and image messages, edit, delete, copy, save image, read receipts, online and last-seen status, emoji, chat background, profile editing, light/dark/automatic theme.
+- Not built: group chats, team workspaces or channels, calls, end-to-end encryption, Apple sign-in. Never imply these in the UI or copy.
+- Flutter, Android and iOS only. Firebase Auth, Firestore, Storage and Messaging.
+- Existing Firestore field names stay compatible. Conversation IDs are the two user IDs in alphabetical order.
+- Open: the owner's own Firebase project. The configured project's API key is invalid.
+- Open: application ID, which must change together with the new Firebase project.
+
+## Brand Commitments
+- Name: Kinline (replaces "We Chat"). Chosen on the user's delegation; no trademark clearance done.
+- Typeface: Figtree, required by the user.
+- Icons: Lucide, required by the user.
+- Shape: fully rounded throughout, with a floating bottom bar. Both required by the user.
+- The name must feel professional while suiting personal use.
+
+## Evidence on Hand
+No users, testimonials, or metrics. Demo conversations are synthetic. Do not fabricate proof.
+
+## Product Principles
+- One app for home and work: neither context should feel like a guest.
+- The people and their words lead; the interface stays out of the way.
+- Every state is honest: sending, failed, empty, offline and unread are all visible.
+- Familiar chat conventions beat novelty for any task.
