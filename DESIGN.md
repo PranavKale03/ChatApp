@@ -150,7 +150,7 @@ Tints are `(fill, ink)` pairs on `chatColors`:
 
 ## Layout
 
-Home tabs use `HomePage`: a plum band (title, optional search) over a sheet with rounded top corners. Pushed screens use a plum app bar with a straight lower edge; a chat (64px bar) puts its messages on the same rounded sheet as the home tabs, and someone else's profile sets the avatar across the sheet's top edge. Sign-in reverses the sheet: a plum header with rounded lower corners, holding the logo and five avatars. Page gutters are 16px on home tabs and 24px on forms, profiles and sheets; bubbles sit 12px from the edge. Content stops at 640px, chats at 760px, auth forms at 420px and the tab bar at 440px. Lists reserve room so the floating bar never covers the last row.
+Home tabs use `HomePage`: a plum band (title, optional search) over a sheet with rounded top corners. Pushed screens (`SheetScaffold`) keep the same rounded sheet under a plum app bar, with content starting at the top; a chat's bar is 64px, and someone else's profile sets the avatar across the sheet's top edge. Sign-in puts the logo on the band and five avatars across the sheet's top edge. Page gutters are 16px on home tabs and 24px on forms, profiles and sheets; bubbles sit 12px from the edge. Content stops at 640px, chats at 760px, auth forms at 420px and the tab bar at 440px. Lists reserve room so the floating bar never covers the last row.
 
 ## Elevation & Depth
 
@@ -183,6 +183,9 @@ Chats, People and Settings, each icon over label, in a 64px stadium with a 4px i
 
 ### Message bubbles
 Up to 84% of the row, 22px corners. Messages from one person within five minutes form a group: 3px apart, 7px corners where they meet on the sender's side, one 30px avatar and one time on the last bubble. A pending message always shows its state. Groups sit 14px apart; days are separated by a small grey pill. A bubble shrinks to 96% while pressed, and holding it opens its actions. A round arrow button pops up once the newest messages are more than 320px away, and sending returns there.
+
+### Opening and intro
+`Opening` continues from the phone's launch screen: the logo starts at the same 123px, shrinks to 60px as the name opens beside it (1.1s with a pause to read), then the app rises over it like a sheet (560ms). It plays on every cold start, and with reduced motion it goes straight to the app. `IntroScreen` shows once, before the first sign-in: a picture on the band, a still sheet below for the words, dots, Next and Skip. Three pages: people, adding by email, look (with the real theme picker). Pictures are drawn from avatars, tints and bubbles, and name only what the app can do.
 
 ### Motion
 `Motion.quick` 160ms for small state changes, `standard` 240ms for tabs, bubbles and switches, `expressive` 420ms for icon turns, list settling and theme fades, all on `easeOutQuart`. The logo assembles in 900ms, in the app and on Android 12+ launch; tap an animated logo to replay it. Rows settle in 35ms apart on first load only. Avatars fly between screens. In-app motion stops when the phone asks to remove animations.

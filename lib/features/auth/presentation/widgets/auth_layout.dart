@@ -5,6 +5,7 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
 import 'package:kinline/core/widgets/settle_in.dart';
+import 'package:kinline/core/widgets/sheet_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The shared frame of the sign-in, sign-up and reset screens.
@@ -50,38 +51,24 @@ class AuthLayout extends StatelessWidget {
         ),
       ),
     );
-    if (isWelcome) {
-      return AnnotatedRegion(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Column(
-              children: [
-                const _Welcome(),
-                SafeArea(top: false, child: form),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: form,
-          ),
-        ),
+    if (isWelcome) return _Welcome(form: form);
+    return SheetScaffold(
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: SafeArea(top: false, child: Center(child: form)),
       ),
     );
   }
 }
 
+/// The logo on the band, and a crowd of avatars across the edge of the sheet.
 class _Welcome extends StatelessWidget {
-  const _Welcome();
+  const _Welcome({required this.form});
+
+  final Widget form;
+
+  static const _logo = 76.0;
+  static const _avatar = 60.0;
 
   static const _crowd = [
     AvatarDesign(10, 0),
@@ -93,52 +80,82 @@ class _Welcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: context.chatColors.band,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(Corner.sheet),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, Space.xxl, 0, Space.xl),
-          child: Column(
-            children: [
-              const AppLogo(size: 76, animate: true, onPlum: true),
-              const SizedBox(height: Space.xl),
-              ExcludeSemantics(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final (index, design) in _crowd.indexed)
-                      // Overlaps its neighbour a little, like a group photo.
-                      Align(
-                        widthFactor: 0.86,
-                        child: SettleIn(
-                          index: index + 3,
-                          animates: true,
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: context.chatColors.band,
-                            ),
-                            child: AvatarArt(design),
-                          ),
+    final logoTop = MediaQuery.paddingOf(context).top + Space.xxl;
+    const logoBottom = Space.xl;
+    return AnnotatedRegion(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: context.chatColors.band,
+        body: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  // The sheet starts level with the middle of the avatars.
+                  Positioned.fill(
+                    top: logoTop + _logo + logoBottom + _avatar / 2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.colors.surface,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(Corner.card),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: logoTop,
+                          bottom: logoBottom,
+                        ),
+                        child: const AppLogo(
+                          size: _logo,
+                          animate: true,
+                          onPlum: true,
+                        ),
+                      ),
+                      ExcludeSemantics(child: _buildCrowd(context)),
+                      SafeArea(top: false, child: form),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCrowd(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (final (index, design) in _crowd.indexed)
+          // Overlaps its neighbour a little, like a group photo.
+          Align(
+            widthFactor: 0.86,
+            child: SettleIn(
+              index: index + 3,
+              animates: true,
+              child: Container(
+                width: _avatar,
+                height: _avatar,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: context.colors.surface,
+                ),
+                child: AvatarArt(design),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

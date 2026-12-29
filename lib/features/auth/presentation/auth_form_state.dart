@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:kinline/features/auth/data/auth_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +25,10 @@ abstract class AuthFormState<T extends StatefulWidget> extends State<T> {
       await action();
     } on AuthFailure catch (problem) {
       failure = problem.message;
+    } catch (problem, stack) {
+      // Never leave the form stuck on its spinner.
+      log('Sign-in form failed', error: problem, stackTrace: stack);
+      failure = AuthFailure.fromCode('unknown').message;
     }
     if (!mounted) return false;
     setState(() {

@@ -17,7 +17,7 @@ class AuthFailure implements Exception {
     'too-many-requests' => 'Too many attempts. Wait a few minutes, then retry.',
     'network-request-failed' => "You're offline. Reconnect and try again.",
     'user-disabled' => 'This account has been turned off.',
-    _ => "We couldn't sign you in. Try again in a moment.",
+    _ => 'Something went wrong. Try again in a moment.',
   });
 
   final String message;
@@ -92,8 +92,14 @@ class AuthRepository {
     }
   }
 
-  Future<void> sendPasswordReset(String email) =>
-      _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));
+  /// Succeeds for unknown emails too, so no one can test who has an account.
+  Future<void> sendPasswordReset(String email) => _guard(() async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      if (error.code != 'user-not-found') rethrow;
+    }
+  });
 
   Future<void> signOut() async {
     if (_googleReady != null) await GoogleSignIn.instance.signOut();

@@ -1,18 +1,22 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinline/app/opening.dart';
 import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/theme/theme_preference.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
 import 'package:kinline/core/widgets/glass_tab_bar.dart';
 import 'package:kinline/features/auth/data/auth_repository.dart';
+import 'package:kinline/features/auth/presentation/reset_password_screen.dart';
 import 'package:kinline/features/auth/presentation/sign_in_screen.dart';
+import 'package:kinline/features/auth/presentation/sign_up_screen.dart';
 import 'package:kinline/features/chat/data/message.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
 import 'package:kinline/features/contacts/presentation/widgets/chat_tile.dart';
 import 'package:kinline/features/contacts/presentation/widgets/person_tile.dart';
+import 'package:kinline/features/intro/presentation/intro_screen.dart';
 import 'package:kinline/features/profile/presentation/contact_profile_screen.dart';
 import 'package:kinline/features/profile/presentation/widgets/theme_picker.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -68,6 +72,59 @@ void main() {
     expect(find.textContaining("don't match"), findsOneWidget);
   });
 
+  testWidgets('an unexpected error frees the form', (tester) async {
+    await show(tester, const SignInScreen(), auth: _BrokenAuth());
+    await tester.enterText(find.byType(TextFormField).first, 'a@example.com');
+    await tester.enterText(find.byType(TextFormField).last, 'secret');
+    final signIn = find.widgetWithText(FilledButton, 'Sign in');
+    await tester.ensureVisible(signIn);
+    await tester.tap(signIn);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Something went wrong'), findsOneWidget);
+    expect(tester.widget<FilledButton>(signIn).enabled, isTrue);
+  });
+
+  testWidgets('the intro moves on, back, and ends', (tester) async {
+    var isDone = false;
+    await show(tester, IntroScreen(onDone: () => isDone = true));
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('All you need is an email'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('One place for your people'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+    expect(isDone, isFalse);
+    await tester.tap(find.text('Get started'));
+    expect(isDone, isTrue);
+  });
+
+  testWidgets('the opening waits for the app, then leaves', (tester) async {
+    for (final reduced in [false, true]) {
+      var isRevealed = false;
+      Widget opening({required bool isReady}) => MediaQuery(
+        key: ValueKey(reduced),
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Opening(
+          isReady: isReady,
+          onReveal: () => isRevealed = true,
+          child: const SizedBox.expand(),
+        ),
+      );
+      await tester.pumpWidget(opening(isReady: false));
+      await tester.pumpAndSettle();
+      expect(isRevealed, isFalse);
+      expect(find.text('Kinline'), findsOneWidget);
+      await tester.pumpWidget(opening(isReady: true));
+      await tester.pumpAndSettle();
+      expect(isRevealed, isTrue);
+      expect(find.text('Kinline'), findsNothing);
+    }
+  });
+
   testWidgets('the logo assembles, or appears at once with reduced motion', (
     tester,
   ) async {
@@ -93,7 +150,14 @@ void main() {
     ('dark', AppTheme.dark),
   ]) {
     testWidgets('large text fits, $name', (tester) async {
-      await show(tester, const SignInScreen(), textScale: 2, theme: theme);
+      for (final screen in [
+        IntroScreen(onDone: () {}),
+        const SignInScreen(),
+        const SignUpScreen(),
+        const ResetPasswordScreen(),
+      ]) {
+        await show(tester, screen, textScale: 2, theme: theme);
+      }
 
       final message = Message(
         id: '1',
@@ -228,4 +292,10 @@ class _Auth extends Fake implements AuthRepository {
   @override
   Future<void> signIn({required String email, required String password}) =>
       Future.error(AuthFailure.fromCode('invalid-credential'));
+}
+
+class _BrokenAuth extends Fake implements AuthRepository {
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      Future.error(StateError('unexpected'));
 }

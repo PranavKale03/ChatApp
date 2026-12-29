@@ -28,6 +28,21 @@ Sign in with `demo@example.com` / `demo1234`. Demo data disappears when the emul
 3. Run `flutterfire configure`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
 4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`.
 
+## Build for Google Play
+
+1. Make a release key, once, and keep a safe backup: `keytool -genkey -v -keystore android/release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias kinline`
+2. Create `android/key.properties`. Git ignores both files.
+
+   ```
+   storeFile=release.jks
+   storePassword=...
+   keyAlias=kinline
+   keyPassword=...
+   ```
+
+3. Add the key's SHA-1 and SHA-256 fingerprints to the Firebase project, or Google sign-in will fail.
+4. Raise `version` in `pubspec.yaml`, then run `flutter build appbundle`.
+
 ## Structure
 
 ```
@@ -35,6 +50,7 @@ lib/
   app/        Startup, Firebase setup, session, the three home tabs
   core/       Theme tokens, avatars, shared widgets, utilities
   features/
+    intro/      Feature screens on first start
     auth/       Sign in, sign up, password reset
     contacts/   Chats and People tabs, adding people
     chat/       Conversation, composer, message actions

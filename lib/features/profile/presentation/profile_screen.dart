@@ -7,6 +7,7 @@ import 'package:kinline/core/utils/validators.dart';
 import 'package:kinline/core/widgets/busy_button.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/core/widgets/photo_source_sheet.dart';
+import 'package:kinline/core/widgets/sheet_scaffold.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
 import 'package:kinline/features/profile/presentation/avatar_picker_sheet.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -87,8 +88,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Your profile')),
+    return SheetScaffold(
+      title: 'Your profile',
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: maxContentWidth),

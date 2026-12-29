@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Android 12 and later draw the splash screen themselves. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/launch_background</item>
@@ -7,6 +7,9 @@
         <item name="android:windowSplashScreenAnimationDuration">900</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">@color/launch_background</item>
+        <!-- Flutter shows its own focus. This stops a ring around the whole window. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <!-- Keeps the logo in place until Flutter draws the same one. -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
 </resources>

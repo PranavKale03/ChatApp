@@ -7,8 +7,9 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      // People find each other by email, so any signed-in user can look one up.
-      allow read: if signedIn();
+      // People find each other by email, one at a time. No one can list everyone.
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 1;
       allow create, update: if signedIn() && request.auth.uid == userId
         && request.resource.data.id == userId
         && request.resource.data.email == request.auth.token.email.lower();
