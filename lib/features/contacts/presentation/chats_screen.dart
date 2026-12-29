@@ -1,5 +1,6 @@
 import 'package:kinline/app/session.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
+import 'package:kinline/core/widgets/empty_art.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
 import 'package:kinline/features/chat/presentation/conversation_screen.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
@@ -57,7 +58,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
               listenable: controller,
               builder: (context, _) => controller.hasContacts
                   ? EmptyState(
-                      illustration: const AppLogo(size: 72, animate: true),
+                      art: const EmptyArt.chats(),
                       title: 'No chats yet',
                       body: 'Pick someone you know and say hello.',
                       action: FilledButton(
@@ -66,7 +67,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                       ),
                     )
                   : EmptyState(
-                      illustration: const AppLogo(size: 72, animate: true),
+                      art: const EmptyArt.people(),
                       title: 'Start your first chat',
                       body: 'Add someone with the email they use on Kinline.',
                       action: FilledButton(
@@ -79,6 +80,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
   }
 
   Widget _buildNothingFiltered() => EmptyState(
+    // A new key plays the other scene from its start.
+    key: ValueKey(_filter),
+    art: _filter == ChatFilter.unread
+        ? const EmptyArt.caughtUp()
+        : const EmptyArt.asleep(),
     title: _filter == ChatFilter.unread
         ? "You're all caught up"
         : 'No one is online',

@@ -47,6 +47,13 @@ abstract final class AppTheme {
     final raised = colors.brightness == Brightness.dark
         ? colors.surfaceContainer
         : colors.surface;
+    final isDark = colors.brightness == Brightness.dark;
+    final scrim = isDark
+        ? const Color(0xB3000000)
+        : AppColors.plum.withValues(alpha: 0.5);
+    final edge = isDark
+        ? BorderSide(color: colors.outlineVariant)
+        : BorderSide.none;
     final controlShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Corner.control),
     );
@@ -130,24 +137,26 @@ abstract final class AppTheme {
         textColor: colors.onTertiary,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: raised,
+        // SheetFrame puts the page on top of this.
+        backgroundColor: chat.band,
         surfaceTintColor: Colors.transparent,
-        showDragHandle: true,
-        dragHandleColor: colors.outline,
+        modalBarrierColor: scrim,
+        clipBehavior: Clip.antiAlias,
         constraints: const BoxConstraints(maxWidth: maxContentWidth),
-        // Some sheets don't dim the page, so they need an edge of their own.
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(Corner.sheet),
           ),
-          side: BorderSide(color: colors.outlineVariant),
+          side: edge,
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: raised,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: text.titleLarge,
-        contentTextStyle: text.bodyLarge,
+        barrierColor: scrim,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Corner.sheet),
+          side: edge,
+        ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: raised,
@@ -157,13 +166,11 @@ abstract final class AppTheme {
         ),
         textStyle: text.bodyLarge,
       ),
-      snackBarTheme: SnackBarThemeData(
+      // Only a carrier. Toast draws everything you see.
+      snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: colors.inverseSurface,
-        contentTextStyle: text.bodyMedium?.copyWith(
-          color: colors.onInverseSurface,
-        ),
-        shape: controlShape,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),
     );

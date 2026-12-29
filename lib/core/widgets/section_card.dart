@@ -27,15 +27,16 @@ class SectionCard extends StatelessWidget {
 
 /// The tinted circle that leads a row in a [SectionCard].
 class IconDot extends StatelessWidget {
-  const IconDot(this.icon, this.tint, {super.key});
+  const IconDot(this.icon, this.tint, {super.key, this.size = 38});
 
   final IconData icon;
   final Tint tint;
+  final double size;
 
   @override
   Widget build(BuildContext context) => CircleAvatar(
-    radius: 19,
+    radius: size / 2,
     backgroundColor: tint.fill,
-    child: Icon(icon, size: 20, color: tint.ink),
+    child: Icon(icon, size: size > 60 ? 34 : 20, color: tint.ink),
   );
 }

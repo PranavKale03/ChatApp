@@ -53,6 +53,20 @@ class UserSession {
     }
   }
 
+  /// Removes everything this person stored. Safe to run again if interrupted.
+  Future<void> erase() async {
+    // Writes wait forever when offline, so give up instead.
+    Future<void> step(Future<void> work) =>
+        work.timeout(const Duration(seconds: 60));
+
+    for (final id in await contacts.everyone()) {
+      await step(chats.eraseSent(id));
+      await step(contacts.forget(id));
+    }
+    await step(contacts.eraseBlocked());
+    await step(profile.erase());
+  }
+
   bool _askedForPush = false;
 
   /// Asks after the first sent message, when a reply is worth hearing about.

@@ -4,8 +4,11 @@ import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/date_labels.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/core/widgets/section_card.dart';
+import 'package:kinline/core/widgets/section_row.dart';
 import 'package:kinline/core/widgets/settle_in.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/contacts/presentation/block_person.dart';
+import 'package:kinline/features/contacts/presentation/report_sheet.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,6 +85,27 @@ class ContactProfileScreen extends StatelessWidget {
         ),
       ),
       _Facts(profile),
+      SectionCard(
+        child: Column(
+          children: [
+            SectionRow(
+              icon: LucideIcons.flag,
+              tint: context.chatColors.coral,
+              label: 'Report',
+              isCareful: true,
+              onTap: () => reportPerson(context, profile),
+            ),
+            const Divider(indent: 74, endIndent: 20),
+            SectionRow(
+              icon: LucideIcons.ban,
+              tint: context.chatColors.coral,
+              label: 'Block',
+              isCareful: true,
+              onTap: () => blockPerson(context, profile),
+            ),
+          ],
+        ),
+      ),
     ];
     return Column(
       children: [

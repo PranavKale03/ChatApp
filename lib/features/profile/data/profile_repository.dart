@@ -65,6 +65,13 @@ class ProfileRepository {
     await _doc.update({'image': await ref.getDownloadURL()});
   }
 
+  Future<void> erase() async {
+    await ignoreMissing(
+      _storage.ref('profile_pictures/$_userId/photo').delete(),
+    );
+    await _doc.delete();
+  }
+
   Future<void> setOnline(bool isOnline) => _doc.update({
     'is_online': isOnline,
     'last_active': millisFromDate(DateTime.now()),
@@ -78,6 +85,15 @@ class ProfileRepository {
     // ignore: deprecated_member_use
     final token = await _messaging.getToken();
     if (token != null) await _doc.update({'push_token': token});
+  }
+}
+
+/// Deleting a file that is already gone is fine.
+Future<void> ignoreMissing(Future<void> deletion) async {
+  try {
+    await deletion;
+  } on FirebaseException catch (error) {
+    if (error.code != 'object-not-found') rethrow;
   }
 }
 

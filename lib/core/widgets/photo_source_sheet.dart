@@ -1,7 +1,11 @@
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/utils/feedback.dart';
+import 'package:kinline/core/widgets/brand_sheet.dart';
+import 'package:kinline/core/widgets/section_card.dart';
+import 'package:kinline/core/widgets/section_row.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,24 +14,28 @@ Future<List<File>> pickPhotos(
   BuildContext context, {
   bool allowMultiple = false,
 }) async {
-  final source = await showModalBottomSheet<ImageSource>(
-    context: context,
-    useSafeArea: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  final source = await showSheet<ImageSource>(
+    context,
+    builder: (context) => SheetFrame(
+      leading: IconDot(LucideIcons.image, context.chatColors.sun),
+      title: 'Add a photo',
+      padding: SheetChoices.padding,
+      child: SheetChoices(
         children: [
-          for (final (source, icon, label) in const [
-            (ImageSource.camera, LucideIcons.camera, 'Take a photo'),
-            (ImageSource.gallery, LucideIcons.images, 'Choose from photos'),
-          ])
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () => Navigator.of(context).pop(source),
-            ),
-          const SizedBox(height: 8),
+          SectionRow(
+            icon: LucideIcons.camera,
+            tint: context.chatColors.coral,
+            label: 'Take a photo',
+            opens: false,
+            onTap: () => Navigator.of(context).pop(ImageSource.camera),
+          ),
+          SectionRow(
+            icon: LucideIcons.images,
+            tint: context.chatColors.lilac,
+            label: 'Choose from photos',
+            opens: false,
+            onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+          ),
         ],
       ),
     ),
@@ -58,6 +66,7 @@ Future<List<File>> pickPhotos(
       context.showMessage(
         "Couldn't open ${source == ImageSource.camera ? 'the camera' : 'your photos'}. "
         'Allow access in Settings and try again.',
+        tone: Tone.problem,
       );
     }
     return const [];

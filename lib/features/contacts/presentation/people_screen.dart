@@ -1,3 +1,4 @@
+import 'package:kinline/core/widgets/empty_art.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
 import 'package:kinline/features/chat/presentation/conversation_screen.dart';
 import 'package:kinline/features/contacts/presentation/chat_list_controller.dart';
@@ -31,6 +32,7 @@ class PeopleScreen extends StatelessWidget {
         onTap: () => openConversation(context, thread.peer),
       ),
       empty: EmptyState(
+        art: const EmptyArt.people(),
         title: 'No people yet',
         body: 'Add someone with the email they use on Kinline.',
         action: FilledButton(

@@ -68,6 +68,27 @@ class ChatRepository {
     if (message.isImage) await _storage.refFromURL(message.body).delete();
   }
 
+  /// Deletes every message and photo this person sent to [peerId].
+  Future<void> eraseSent(String peerId) async {
+    final sent = await _messages(peerId)
+        .where('fromId', isEqualTo: userId)
+        .get(const GetOptions(source: Source.server));
+    // Photos first: once the messages are gone, nothing says where they are.
+    for (final message in _parse(sent)) {
+      if (message.isImage) {
+        await ignoreMissing(_storage.refFromURL(message.body).delete());
+      }
+    }
+    // A batch holds at most 500 changes.
+    for (var start = 0; start < sent.docs.length; start += 400) {
+      final batch = _firestore.batch();
+      for (final doc in sent.docs.skip(start).take(400)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+  }
+
   Future<void> markRead(String peerId, Iterable<Message> messages) {
     final batch = _firestore.batch();
     final now = millisFromDate(DateTime.now());

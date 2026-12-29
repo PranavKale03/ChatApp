@@ -19,7 +19,7 @@ dart run tool/seed_emulators.dart
 flutter run --dart-define=USE_EMULATORS=true
 ```
 
-Sign in with `demo@example.com` / `demo1234`. Demo data disappears when the emulators stop. Google sign-in and push notifications need a real Firebase project.
+Sign in with `demo@example.com` / `demo1234`. If you delete the demo account, run step 2 again to bring it back. Demo data disappears when the emulators stop. Google sign-in and push notifications need a real Firebase project.
 
 ### Try the demo on a phone
 
@@ -31,6 +31,8 @@ node tool/share_emulators.mjs 192.168.1.20
 flutter build apk --profile --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=192.168.1.20
 ```
 
+Local Firebase sends no email. After creating an account, open `http://192.168.1.20:9090` on the phone for the confirmation link.
+
 This makes a separate app called Kinline Demo. Release builds never use the emulators.
 
 ## Connect a Firebase project
@@ -38,7 +40,9 @@ This makes a separate app called Kinline Demo. Release builds never use the emul
 1. Create a project and turn on Email/Password and Google sign-in, Firestore, Storage and Cloud Messaging.
 2. Register an Android app with the ID `com.beyondzero.kinline`. For iOS, set your bundle ID in the Runner target in Xcode first.
 3. Run `flutterfire configure`, which writes `lib/firebase_options.dart` and `android/app/google-services.json`, then set the iOS URL scheme in `ios/Runner/Info.plist` to the new reversed client ID.
-4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`.
+4. Publish the security rules: `npx firebase-tools@14 deploy --only firestore:rules,storage`. Publish them together with an app update, because they refuse accounts whose email isn't confirmed.
+
+Reports from the app are saved in the `reports` collection in Firestore. Check it in the Firebase console, because nothing announces a new one.
 
 ## Build for Google Play
 
@@ -63,8 +67,8 @@ lib/
   core/       Theme tokens, avatars, shared widgets, utilities
   features/
     intro/      Feature screens on first start
-    auth/       Sign in, sign up, password reset
-    contacts/   Chats and People tabs, adding people
+    auth/       Sign in, sign up, email confirmation, account deletion
+    contacts/   Chats and People tabs, adding, blocking and reporting
     chat/       Conversation, composer, message actions
     profile/    Settings, your profile and other people's
 tool/         Demo data for the emulators

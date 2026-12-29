@@ -3,7 +3,10 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/date_labels.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
+import 'package:kinline/core/widgets/section_card.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/contacts/presentation/block_person.dart';
+import 'package:kinline/features/contacts/presentation/report_sheet.dart';
 import 'package:kinline/features/profile/presentation/contact_profile_screen.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,11 +105,52 @@ class _ConversationAppBarState extends State<ConversationAppBar> {
             PopupMenuButton<void>(
               tooltip: 'Chat options',
               icon: const Icon(LucideIcons.ellipsisVertical),
+              popUpAnimationStyle: AnimationStyle(
+                duration: Motion.of(context, Motion.expressive),
+                curve: Motion.curve,
+              ),
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  onTap: widget.onChangeBackground,
-                  child: const Text('Change background'),
-                ),
+                for (final (icon, tint, label, isCareful, action) in [
+                  (
+                    LucideIcons.palette,
+                    context.chatColors.sun,
+                    'Change background',
+                    false,
+                    widget.onChangeBackground,
+                  ),
+                  (
+                    LucideIcons.flag,
+                    context.chatColors.coral,
+                    'Report',
+                    true,
+                    () => reportPerson(context, peer),
+                  ),
+                  (
+                    LucideIcons.ban,
+                    context.chatColors.coral,
+                    'Block',
+                    true,
+                    () => blockPerson(context, peer),
+                  ),
+                ])
+                  PopupMenuItem(
+                    height: 56,
+                    onTap: action,
+                    child: Row(
+                      spacing: Space.md,
+                      children: [
+                        IconDot(icon, tint),
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: context.text.titleSmall?.copyWith(
+                              color: isCareful ? context.colors.error : null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ],

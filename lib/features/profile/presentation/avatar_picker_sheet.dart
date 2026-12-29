@@ -3,6 +3,7 @@ import 'package:kinline/core/avatar/avatar_art.dart';
 import 'package:kinline/core/avatar/avatar_design.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
+import 'package:kinline/core/widgets/brand_sheet.dart';
 import 'package:kinline/core/widgets/select_turn.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,10 +22,8 @@ class PhotoChoice extends AvatarChoice {}
 Future<AvatarChoice?> showAvatarPicker(
   BuildContext context, {
   required AvatarDesign current,
-}) => showModalBottomSheet<AvatarChoice>(
-  context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
+}) => showSheet<AvatarChoice>(
+  context,
   builder: (_) => _AvatarPicker(current: current),
 );
 
@@ -47,71 +46,72 @@ class _AvatarPickerState extends State<_AvatarPicker> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
-        child: Column(
-          children: [
-            Text('Pick your avatar', style: context.text.titleLarge),
-            const SizedBox(height: Space.lg),
-            SizedBox.square(
-              dimension: 112,
-              child: SelectTurn(
-                key: ValueKey(_design.stored),
-                isSelected: true,
-                child: AvatarArt(_design),
-              ),
-            ),
-            const SizedBox(height: Space.xl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < AvatarDesign.palettes; i++)
-                  _Option(
-                    label: 'Colours ${i + 1}',
-                    size: 48,
-                    design: AvatarDesign(_design.shape, i),
-                    isSelected: i == _design.palette,
+    return SheetFrame(
+      leading: SizedBox.square(
+        dimension: 84,
+        child: SelectTurn(
+          key: ValueKey(_design.stored),
+          isSelected: true,
+          child: AvatarArt(_design),
+        ),
+      ),
+      title: 'Pick your avatar',
+      subtitle: 'Choose colours, then a pattern.',
+      padding: const EdgeInsets.fromLTRB(
+        Space.xl,
+        Space.xl,
+        Space.xl,
+        Space.md,
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < AvatarDesign.palettes; i++)
+                _Option(
+                  label: 'Colours ${i + 1}',
+                  size: 48,
+                  design: AvatarDesign(_design.shape, i),
+                  isSelected: i == _design.palette,
+                  onTap: _pick,
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (var i = 0; i < AvatarDesign.shapes; i++)
+                Center(
+                  child: _Option(
+                    label: 'Pattern ${i + 1}',
+                    size: 72,
+                    design: AvatarDesign(i, _design.palette),
+                    isSelected: i == _design.shape,
                     onTap: _pick,
                   ),
-              ],
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.lg),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.of(context).pop(DesignChoice(_design)),
+              child: const Text('Use this avatar'),
             ),
-            const SizedBox(height: Space.md),
-            GridView.count(
-              crossAxisCount: 4,
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (var i = 0; i < AvatarDesign.shapes; i++)
-                  Center(
-                    child: _Option(
-                      label: 'Pattern ${i + 1}',
-                      size: 72,
-                      design: AvatarDesign(i, _design.palette),
-                      isSelected: i == _design.shape,
-                      onTap: _pick,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: Space.lg),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).pop(DesignChoice(_design)),
-                child: const Text('Use this avatar'),
-              ),
-            ),
-            const SizedBox(height: Space.xs),
-            TextButton.icon(
-              onPressed: () => Navigator.of(context).pop(PhotoChoice()),
-              icon: const Icon(LucideIcons.camera, size: 20),
-              label: const Text('Use a photo instead'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: Space.xs),
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).pop(PhotoChoice()),
+            icon: const Icon(LucideIcons.camera, size: 20),
+            label: const Text('Use a photo instead'),
+          ),
+        ],
       ),
     );
   }

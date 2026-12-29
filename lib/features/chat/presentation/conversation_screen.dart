@@ -3,8 +3,8 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/date_labels.dart';
 import 'package:kinline/core/utils/feedback.dart';
+import 'package:kinline/core/widgets/empty_art.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
-import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/core/widgets/settle_in.dart';
 import 'package:kinline/features/chat/data/message.dart';
 import 'package:kinline/features/chat/presentation/conversation_controller.dart';
@@ -82,7 +82,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
     try {
       await _controller.submit('Hi ${widget.peer.name.split(' ').first} 👋');
     } catch (_) {
-      if (mounted) context.showMessage("That didn't send. Try again.");
+      if (mounted) {
+        context.showMessage("That didn't send. Try again.", tone: Tone.problem);
+      }
     }
   }
 
@@ -146,6 +148,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return Padding(
         padding: EdgeInsets.only(bottom: clearance),
         child: EmptyState(
+          art: const EmptyArt.disconnected(),
           title: "This chat didn't load",
           body: 'Check your connection, then try again.',
           action: FilledButton(
@@ -160,7 +163,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return Padding(
         padding: EdgeInsets.only(bottom: clearance),
         child: EmptyState(
-          illustration: PersonAvatar(person: widget.peer, size: 80),
+          art: EmptyArt.hello(widget.peer),
           title: 'You and ${widget.peer.name}',
           body: 'Nothing here yet. Break the ice.',
           action: FilledButton.tonal(
@@ -215,6 +218,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   onLongPress: () => showMessageActions(
                     context,
                     message: message,
+                    peer: widget.peer,
                     controller: _controller,
                   ),
                 ),

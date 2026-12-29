@@ -42,19 +42,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     setState(() => _isSaving = true);
-    String result;
+    (String, Tone) result;
     try {
       await context.session.profile.updateDetails(
         name: _name.text.trim(),
         about: _about.text.trim(),
       );
-      result = 'Profile saved.';
+      result = ('Profile saved.', Tone.success);
     } catch (_) {
-      result = "Your profile wasn't saved. Try again.";
+      result = ("Your profile wasn't saved. Try again.", Tone.problem);
     }
     if (!mounted) return;
     setState(() => _isSaving = false);
-    context.showMessage(result);
+    context.showMessage(result.$1, tone: result.$2);
   }
 
   Future<void> _changePicture(UserProfile profile) async {
@@ -80,7 +80,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await save();
     } catch (_) {
       if (mounted) {
-        context.showMessage("Your picture wasn't updated. Try again.");
+        context.showMessage(
+          "Your picture wasn't updated. Try again.",
+          tone: Tone.problem,
+        );
       }
     }
     if (mounted) setState(() => _isUploading = false);

@@ -21,7 +21,11 @@ class ChatThread {
 class ChatListController extends ChangeNotifier {
   ChatListController(this._contacts, this._chats) {
     _idsSubscription = _contacts.watchContactIds().listen(
-      _syncContacts,
+      (ids) => _syncContacts(ids: ids),
+      onError: _fail,
+    );
+    _blockedSubscription = _contacts.watchBlockedIds().listen(
+      (blocked) => _syncContacts(blocked: blocked),
       onError: _fail,
     );
   }
@@ -29,13 +33,18 @@ class ChatListController extends ChangeNotifier {
   final ContactRepository _contacts;
   final ChatRepository _chats;
   late final StreamSubscription<Set<String>> _idsSubscription;
+  late final StreamSubscription<Set<String>> _blockedSubscription;
   final _entries = <String, _Entry>{};
-  bool _hasIds = false;
+  Set<String>? _ids;
+  Set<String>? _blocked;
   bool _hasError = false;
 
   bool get hasError => _hasError;
   bool get isLoading =>
-      !_hasError && (!_hasIds || _entries.values.any((e) => !e.isReady));
+      !_hasError &&
+      (_ids == null ||
+          _blocked == null ||
+          _entries.values.any((e) => !e.isReady));
   bool get hasContacts => _entries.isNotEmpty;
 
   /// How many chats are waiting, not how many messages.
@@ -69,10 +78,13 @@ class ChatListController extends ChangeNotifier {
     }
   }
 
-  void _syncContacts(Set<String> ids) {
-    _hasIds = true;
+  void _syncContacts({Set<String>? ids, Set<String>? blocked}) {
+    _ids = ids ?? _ids;
+    _blocked = blocked ?? _blocked;
+    if (_ids == null || _blocked == null) return;
+    ids = _ids!.difference(_blocked!);
     _entries.removeWhere((id, entry) {
-      if (ids.contains(id)) return false;
+      if (ids!.contains(id)) return false;
       entry.cancel();
       return true;
     });
@@ -113,6 +125,7 @@ class ChatListController extends ChangeNotifier {
   @override
   void dispose() {
     _idsSubscription.cancel();
+    _blockedSubscription.cancel();
     for (final entry in _entries.values) {
       entry.cancel();
     }

@@ -2,20 +2,25 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
     function isSmallImage() {
       return request.resource.size < 10 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
 
     match /profile_pictures/{userId}/{file} {
-      allow read: if request.auth != null;
-      allow write: if request.auth.uid == userId && isSmallImage();
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId && isSmallImage();
+      allow delete: if signedIn() && request.auth.uid == userId;
     }
 
     match /images/{conversationId}/{file} {
-      allow read, delete: if request.auth != null
+      allow read, delete: if signedIn()
         && request.auth.uid in conversationId.split('_');
-      allow create: if request.auth != null
+      allow create: if signedIn()
         && request.auth.uid in conversationId.split('_') && isSmallImage();
     }
   }

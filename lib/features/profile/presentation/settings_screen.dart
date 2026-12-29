@@ -4,8 +4,11 @@ import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/core/widgets/person_avatar.dart';
 import 'package:kinline/core/widgets/section_card.dart';
+import 'package:kinline/core/widgets/section_row.dart';
+import 'package:kinline/features/auth/presentation/delete_account_screen.dart';
 import 'package:kinline/features/chat/presentation/wallpaper_sheet.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:kinline/features/contacts/presentation/blocked_people_screen.dart';
 import 'package:kinline/features/profile/presentation/profile_screen.dart';
 import 'package:kinline/features/profile/presentation/widgets/theme_picker.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -23,6 +26,10 @@ class SettingsScreen extends StatelessWidget {
         .catchError((_) {});
     await auth.signOut();
   }
+
+  static void _open(BuildContext context, Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(indent: 20, endIndent: 20),
-                    _Row(
+                    SectionRow(
                       icon: LucideIcons.palette,
                       tint: context.chatColors.sun,
                       label: 'Chat background',
@@ -68,67 +75,36 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           SectionCard(
-            child: _Row(
-              icon: LucideIcons.logOut,
-              tint: context.chatColors.coral,
-              label: 'Sign out',
-              color: context.colors.error,
-              onTap: () => _signOut(context),
+            child: SectionRow(
+              icon: LucideIcons.ban,
+              tint: context.chatColors.lilac,
+              label: 'Blocked people',
+              onTap: () => _open(context, const BlockedPeopleScreen()),
+            ),
+          ),
+          SectionCard(
+            child: Column(
+              children: [
+                SectionRow(
+                  icon: LucideIcons.logOut,
+                  tint: context.chatColors.coral,
+                  label: 'Sign out',
+                  isCareful: true,
+                  onTap: () => _signOut(context),
+                ),
+                const Divider(indent: 74, endIndent: 20),
+                SectionRow(
+                  icon: LucideIcons.trash2,
+                  tint: context.chatColors.coral,
+                  label: 'Delete account',
+                  isCareful: true,
+                  onTap: () => _open(context, const DeleteAccountScreen()),
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.icon,
-    required this.tint,
-    required this.label,
-    required this.onTap,
-    this.value,
-    this.color,
-  });
-
-  final IconData icon;
-  final Tint tint;
-  final String label;
-  final VoidCallback onTap;
-
-  /// What is chosen now.
-  final String? value;
-
-  /// Marks an action that needs care. Other rows open something.
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final quiet = context.colors.onSurfaceVariant;
-    return ListTile(
-      minTileHeight: 64,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: IconDot(icon, tint),
-      title: Text(
-        label,
-        style: context.text.titleMedium?.copyWith(color: color),
-      ),
-      trailing: color != null
-          ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: Space.xs,
-              children: [
-                if (value case final value?)
-                  Text(
-                    value,
-                    style: context.text.bodyMedium?.copyWith(color: quiet),
-                  ),
-                Icon(LucideIcons.chevronRight, size: 20, color: quiet),
-              ],
-            ),
-      onTap: onTap,
     );
   }
 }

@@ -3,7 +3,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function hasBlockedMe(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/blocked/$(request.auth.uid));
     }
 
     match /users/{userId} {
@@ -13,12 +17,20 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == userId
         && request.resource.data.id == userId
         && request.resource.data.email == request.auth.token.email.lower();
+      allow delete: if signedIn() && request.auth.uid == userId;
 
       match /my_users/{contactId} {
         allow read: if signedIn() && request.auth.uid == userId;
         // You manage your own list, and a message adds you to the other person's.
         allow write: if signedIn() && request.auth.uid == userId;
-        allow create, update: if signedIn() && request.auth.uid == contactId;
+        allow create, update: if signedIn() && request.auth.uid == contactId
+          && !hasBlockedMe(userId);
+        // Deleting an account takes it off everyone's list.
+        allow delete: if signedIn() && request.auth.uid == contactId;
+      }
+
+      match /blocked/{blockedId} {
+        allow read, write: if signedIn() && request.auth.uid == userId;
       }
     }
 
@@ -30,15 +42,37 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && request.resource.data.fromId == request.auth.uid
-        && request.resource.data.toId in conversationId.split('_');
+        && request.resource.data.toId in conversationId.split('_')
+        && request.resource.data.toId != request.auth.uid
+        && !hasBlockedMe(request.resource.data.toId);
       // The sender edits the text; the recipient marks it read.
       allow update: if isMember() && (
         (resource.data.fromId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msg']))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msg'])
+          && !hasBlockedMe(resource.data.toId))
         || (resource.data.toId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']))
       );
       allow delete: if isMember() && resource.data.fromId == request.auth.uid;
+    }
+
+    // Written from the app, read only in the Firebase console.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['reporterId', 'reportedId', 'reason', 'details', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['reporterId', 'reportedId', 'reason', 'details', 'createdAt', 'messageId', 'message'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.reportedId is string
+        && request.resource.data.reportedId.size() <= 128
+        && request.resource.data.reportedId != request.auth.uid
+        && request.resource.data.reason in ['spam', 'harassment', 'impersonation', 'inappropriate', 'other']
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 5000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.get('messageId', '') is string
+        && request.resource.data.get('messageId', '').size() <= 128
+        && request.resource.data.get('message', '') is string
+        && request.resource.data.get('message', '').size() <= 8000;
     }
   }
 }

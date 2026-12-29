@@ -76,6 +76,7 @@ class _ComposerState extends State<Composer> {
         isEdit
             ? "Your edit wasn't saved. Try again."
             : "That didn't send. Your message is back in the box.",
+        tone: Tone.problem,
       );
     }
   }
@@ -92,10 +93,8 @@ class _ComposerState extends State<Composer> {
       failed.length == 1
           ? "A photo didn't send."
           : "${failed.length} photos didn't send.",
-      action: SnackBarAction(
-        label: 'Try again',
-        onPressed: () => _sendPhotos(failed),
-      ),
+      tone: Tone.problem,
+      action: (label: 'Try again', onPressed: () => _sendPhotos(failed)),
     );
   }
 

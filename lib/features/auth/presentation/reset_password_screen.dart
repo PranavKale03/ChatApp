@@ -31,6 +31,7 @@ class _ResetPasswordScreenState extends AuthFormState<ResetPasswordScreen> {
     if (!sent || !mounted) return;
     context.showMessage(
       'If ${_email.text.trim()} has an account, a reset link is on its way.',
+      tone: Tone.info,
     );
     Navigator.of(context).pop();
   }

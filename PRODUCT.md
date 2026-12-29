@@ -16,8 +16,9 @@ Private one-to-one messaging. You add someone by the email they registered with 
 Contacts are added deliberately by email. No phone number is needed and no address book is uploaded.
 
 ## Capabilities and Constraints
-- Works today: email/password and Google sign-in, password reset, add contact by email, one-to-one text and image messages, edit, delete, copy, save image, read receipts, online and last-seen status, emoji, chat background, profile editing, geometric avatars, light/dark/automatic theme.
-- Not built: group chats, team workspaces or channels, calls, end-to-end encryption, Apple sign-in. Never imply these in the UI or copy.
+- Works today: email/password and Google sign-in, password reset, email confirmation before first use, account deletion, block, report, add contact by email, one-to-one text and image messages, edit, delete, copy, save image, read receipts, online and last-seen status, emoji, chat background, profile editing, geometric avatars, light/dark/automatic theme.
+- Reports go to the `reports` collection and are read in the Firebase console. No one is notified of a new one. A blocked person can still see the blocker's profile and online status.
+- Not built: message notifications, group chats, team workspaces or channels, calls, end-to-end encryption, Apple sign-in. Never imply these in the UI or copy.
 - Flutter, Android and iOS only. Firebase Auth, Firestore, Storage and Messaging.
 - Existing Firestore field names stay compatible. Conversation IDs are the two user IDs in alphabetical order.
 - Open: the owner's own Firebase project. The configured project's API key is invalid.

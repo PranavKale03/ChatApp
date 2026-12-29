@@ -32,18 +32,44 @@ void main() {
     expect(names(controller.peopleMatching('')), ['Charu']);
     controller.dispose();
   });
+
+  test('blocked people leave the list and its count until unblocked', () async {
+    final contacts = _Contacts({'a': 'Asha', 'b': 'Baba'});
+    final controller = ChatListController(
+      contacts,
+      _Chats({'a': DateTime(2026), 'b': DateTime(2026, 2)}, unread: 2),
+    );
+    await pumpEventQueue();
+    expect(controller.unreadChats, 2);
+
+    contacts.blocked.add({'b'});
+    await pumpEventQueue();
+    expect(controller.chatsMatching('').single.peer.name, 'Asha');
+    expect(controller.peopleMatching('').single.peer.name, 'Asha');
+    expect(controller.unreadChats, 1);
+
+    contacts.blocked.add({});
+    await pumpEventQueue();
+    expect(controller.chatsMatching(''), hasLength(2));
+    controller.dispose();
+  });
 }
 
 class _Contacts extends Fake implements ContactRepository {
   _Contacts(this.names) {
     ids.add(names.keys.toSet());
+    blocked.add({});
   }
 
   final Map<String, String> names;
   final ids = StreamController<Set<String>>();
+  final blocked = StreamController<Set<String>>();
 
   @override
   Stream<Set<String>> watchContactIds() => ids.stream;
+
+  @override
+  Stream<Set<String>> watchBlockedIds() => blocked.stream;
 
   @override
   Stream<UserProfile?> watchProfile(String id) => Stream.value(
@@ -52,12 +78,13 @@ class _Contacts extends Fake implements ContactRepository {
 }
 
 class _Chats extends Fake implements ChatRepository {
-  _Chats(this.lastSent);
+  _Chats(this.lastSent, {this.unread = 0});
 
   final Map<String, DateTime> lastSent;
+  final int unread;
 
   @override
-  Stream<int> watchUnreadCount(String peerId) => Stream.value(0);
+  Stream<int> watchUnreadCount(String peerId) => Stream.value(unread);
 
   @override
   Stream<Message?> watchLastMessage(String peerId) {

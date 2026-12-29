@@ -2,18 +2,19 @@ import 'package:kinline/app/session.dart';
 import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/utils/validators.dart';
+import 'package:kinline/core/widgets/brand_sheet.dart';
 import 'package:kinline/core/widgets/busy_button.dart';
+import 'package:kinline/core/widgets/section_card.dart';
 import 'package:kinline/features/chat/presentation/conversation_screen.dart';
 import 'package:kinline/features/contacts/data/contact_repository.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks for an email, then opens the chat with whoever has it.
 Future<void> startNewChat(BuildContext context) async {
-  final person = await showModalBottomSheet<UserProfile>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+  final person = await showSheet<UserProfile>(
+    context,
     builder: (_) => const _NewChatSheet(),
   );
   if (person != null && context.mounted) openConversation(context, person);
@@ -52,6 +53,8 @@ class _NewChatSheetState extends State<_NewChatSheet> {
     } on AddContactFailure catch (failure) {
       problem = switch (failure) {
         AddContactFailure.isSelf => "That's your own email.",
+        AddContactFailure.blocked =>
+          'You blocked this person. Unblock them in Settings first.',
         AddContactFailure.notFound =>
           'No Kinline account uses that email. Check it, or ask them to join.',
       };
@@ -67,29 +70,14 @@ class _NewChatSheetState extends State<_NewChatSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        Space.xl,
-        0,
-        Space.xl,
-        Space.xl +
-            MediaQuery.viewInsetsOf(context).bottom +
-            MediaQuery.paddingOf(context).bottom,
-      ),
+    return SheetFrame(
+      leading: IconDot(LucideIcons.messageSquarePlus, context.chatColors.sun),
+      title: 'New chat',
+      subtitle: 'Enter the email they use on Kinline.',
       child: Form(
         key: _formKey,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('New chat', style: context.text.titleLarge),
-            const SizedBox(height: Space.xs),
-            Text(
-              'Enter the email they use on Kinline.',
-              style: context.text.bodyLarge?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Space.xl),
             TextFormField(
               controller: _email,
               autofocus: true,

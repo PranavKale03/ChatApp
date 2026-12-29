@@ -31,8 +31,8 @@ colors:
   error: "#B3404A"
   error-wash: "#FBE1E1"
   on-error-wash: "#71242C"
-  toast: "#2A2A2C"
-  on-toast: "#F7F7F8"
+  toast: "#321B47"
+  on-toast: "#FFFFFF"
   bubble-mine: "#6C47A6"
   on-bubble-mine: "#FFFFFF"
   bubble-theirs: "#F0F0F2"
@@ -183,6 +183,18 @@ Chats, People and Settings, each icon over label, in a 64px stadium with a 4px i
 
 ### Message bubbles
 Up to 84% of the row, 22px corners. Messages from one person within five minutes form a group: 3px apart, 7px corners where they meet on the sender's side, one 30px avatar and one time on the last bubble. A pending message always shows its state. Groups sit 14px apart; days are separated by a small grey pill. A bubble shrinks to 96% while pressed, and holding it opens its actions. A round arrow button pops up once the newest messages are more than 320px away, and sending returns there.
+
+### Toasts
+A pill in the band's plum (raised neutral with a hairline in dark), hugging its text, at the bottom above whatever floats there. A 36px tinted circle leads it: mint tick for done, coral warning for a problem, sun for information. One optional lilac action, such as Undo; with large text it moves below the message. Stays 4s, or 7s with an action or a longer message. Use `context.showMessage(text, tone: ...)`, never a bare `SnackBar`.
+
+### Sheets and dialogs
+Both repeat the app's own frame. `SheetFrame` puts a tinted icon circle, title and subtitle on the band, and the page rises over it (560ms) while the logo's coral and sun halves unfold in the corner. Open it with `showSheet`; rows are `SheetChoices` of `SectionRow(opens: false)` that settle in. `context.confirm` shows a `BrandDialog`: a 76px picture across the edge of the band, a centred question, and two equal buttons that stack at large text. The page behind is dimmed with plum in light, black in dark.
+
+### Empty states
+`EmptyState` always has an `EmptyArt`: a 260x190 scene on a tinted circle, built from avatars, bubbles and logo colours. Pick the scene by meaning: chats, people, caughtUp, asleep, noMatch, safe, disconnected, or hello for one person. A scene assembles in 1.2s, breathes five times, then rests; a tap replays it. With reduced motion it appears finished.
+
+### Careful actions
+Report, Block, Sign out and Delete account are red words beside a coral icon circle. Blocking asks first and offers Undo. Deleting an account lists what goes, asks for the password, and ends in a solid red `BusyButton(isCareful: true)`. Solid red appears only on the button that does the irreversible or serious thing.
 
 ### Opening and intro
 `Opening` continues from the phone's launch screen: the logo starts at the same 123px, shrinks to 60px as the name opens beside it (1.1s with a pause to read), then the app rises over it like a sheet (560ms). It plays on every cold start, and with reduced motion it goes straight to the app. `IntroScreen` shows once, before the first sign-in: a picture on the band, a still sheet below for the words, dots, Next and Skip. Three pages: people, adding by email, look (with the real theme picker). Pictures are drawn from avatars, tints and bubbles, and name only what the app can do.

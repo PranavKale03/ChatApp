@@ -236,12 +236,13 @@ Future<void> main() async {
   for (final (name, user, online, minutesAgo, unread, messages) in people) {
     final id = 'demo${user[0].toUpperCase()}${user.substring(1)}';
     final seen = now.subtract(Duration(minutes: minutesAgo));
-    final isNew = await _create(
+    await _create(
       'users/$id',
       _person(id, name, '$user@example.com', seen, online),
     );
-    if (!isNew) continue;
-    await _save('users/$myId/my_users/$id', {});
+    // Decided by the contact, so deleting the demo account and running this
+    // again brings every chat back.
+    if (!await _create('users/$myId/my_users/$id', {})) continue;
     for (final (index, raw) in messages.indexed) {
       final left = messages.length - 1 - index;
       final isMine = raw.startsWith('>');
@@ -341,7 +342,10 @@ Future<String> _createAccount() async {
   if (reply['localId'] == null) {
     reply = await _send('POST', '$base:signInWithPassword?key=local', body);
   }
-  return reply['localId'] as String;
+  final id = reply['localId'] as String;
+  // Skips the confirmation email.
+  await _send('POST', '$base:update', {'localId': id, 'emailVerified': true});
+  return id;
 }
 
 /// False, changing nothing, when [path] is already there.

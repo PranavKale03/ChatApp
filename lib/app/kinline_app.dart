@@ -7,6 +7,7 @@ import 'package:kinline/core/theme/app_colors.dart';
 import 'package:kinline/core/theme/app_theme.dart';
 import 'package:kinline/core/theme/theme_preference.dart';
 import 'package:kinline/features/auth/presentation/sign_in_screen.dart';
+import 'package:kinline/features/auth/presentation/verify_email_screen.dart';
 import 'package:kinline/features/intro/data/intro_preference.dart';
 import 'package:kinline/features/intro/presentation/intro_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +55,9 @@ class _KinlineAppState extends State<KinlineApp> with WidgetsBindingObserver {
     }
   }
 
-  UserSession? _sessionFor(User? user) {
+  /// Opens only once the email is confirmed.
+  UserSession? _sessionFor(User? account) {
+    final user = account?.emailVerified ?? false ? account : null;
     if (user?.uid != _session?.userId) {
       _session = user == null ? null : widget.services.openSession(user);
       _session?.start();
@@ -68,13 +71,14 @@ class _KinlineAppState extends State<KinlineApp> with WidgetsBindingObserver {
       stream: _users,
       builder: (context, snapshot) {
         final isLoading = snapshot.connectionState == ConnectionState.waiting;
-        final session = _sessionFor(snapshot.data);
+        final user = snapshot.data;
+        final session = _sessionFor(user);
         return Opening(
           isReady: !isLoading,
           onReveal: () => setState(() => _isRevealed = true),
           child: SessionScope(
             // A new key drops every open screen when the account changes.
-            key: ValueKey(session?.userId),
+            key: ValueKey(user?.uid),
             auth: widget.services.auth,
             theme: widget.theme,
             session: session,
@@ -97,7 +101,9 @@ class _KinlineAppState extends State<KinlineApp> with WidgetsBindingObserver {
                     ? const HomeShell()
                     // Waits for the opening, so its entrance can be seen.
                     : _isRevealed
-                    ? _buildSignedOut()
+                    ? user == null
+                          ? _buildSignedOut()
+                          : VerifyEmailScreen(email: user.email ?? '')
                     : const _Band(),
               ),
             ),

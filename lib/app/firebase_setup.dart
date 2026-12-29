@@ -43,7 +43,6 @@ Future<AppServices> setUpFirebase() async {
   return AppServices(
     auth: AuthRepository(
       auth,
-      firestore,
       googleClientId: Platform.isIOS ? options.iosClientId : null,
     ),
     openSession: (user) => UserSession(

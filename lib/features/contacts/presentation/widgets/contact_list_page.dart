@@ -1,4 +1,5 @@
 import 'package:kinline/core/theme/app_theme.dart';
+import 'package:kinline/core/widgets/empty_art.dart';
 import 'package:kinline/core/widgets/empty_state.dart';
 import 'package:kinline/core/widgets/home_page.dart';
 import 'package:kinline/core/widgets/search_field.dart';
@@ -88,6 +89,7 @@ class _ContactListPageState extends State<ContactListPage> {
         key: const ValueKey('error'),
         padding: clearance,
         child: EmptyState(
+          art: const EmptyArt.disconnected(),
           title: "Your chats didn't load",
           body: 'Check your connection, then try again.',
           action: FilledButton(
@@ -108,6 +110,7 @@ class _ContactListPageState extends State<ContactListPage> {
         child: _search.text.trim().isEmpty
             ? widget.empty
             : EmptyState(
+                art: const EmptyArt.noMatch(),
                 title: 'No one matches "${_search.text.trim()}"',
                 body:
                     'Check the spelling, or start a new chat with their '

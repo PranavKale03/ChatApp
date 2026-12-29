@@ -7,9 +7,11 @@ import 'package:kinline/core/theme/theme_preference.dart';
 import 'package:kinline/core/widgets/app_logo.dart';
 import 'package:kinline/core/widgets/glass_tab_bar.dart';
 import 'package:kinline/features/auth/data/auth_repository.dart';
+import 'package:kinline/features/auth/presentation/delete_account_screen.dart';
 import 'package:kinline/features/auth/presentation/reset_password_screen.dart';
 import 'package:kinline/features/auth/presentation/sign_in_screen.dart';
 import 'package:kinline/features/auth/presentation/sign_up_screen.dart';
+import 'package:kinline/features/auth/presentation/verify_email_screen.dart';
 import 'package:kinline/features/chat/data/message.dart';
 import 'package:kinline/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:kinline/features/contacts/data/user_profile.dart';
@@ -155,6 +157,8 @@ void main() {
         const SignInScreen(),
         const SignUpScreen(),
         const ResetPasswordScreen(),
+        const VerifyEmailScreen(email: 'someone.long@example.com'),
+        const DeleteAccountScreen(),
       ]) {
         await show(tester, screen, textScale: 2, theme: theme);
       }
@@ -289,6 +293,15 @@ class _AndroidTextScaler extends TextScaler {
 }
 
 class _Auth extends Fake implements AuthRepository {
+  @override
+  bool get usesPassword => true;
+
+  @override
+  Future<bool> checkVerified() async => false;
+
+  @override
+  Future<void> sendVerification() async {}
+
   @override
   Future<void> signIn({required String email, required String password}) =>
       Future.error(AuthFailure.fromCode('invalid-credential'));
